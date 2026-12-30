@@ -1,0 +1,65 @@
+# Unit tests of the jq modules in tools/, in the form of `jq --run-tests`: a program, its input and
+# each output, one on a line.
+
+# A valid manifest has no error, and each change of it has one.
+include "schema"; import "moa.package.1.schema" as $rules; [schema_errors($rules[0])]
+{"schema": "moa.package/1", "name": "a", "version": "1.0.0", "requests": ["a::b@1"], "release": {}}
+[]
+
+include "schema"; import "moa.package.1.schema" as $rules; [(. + ({"schema": "moa.package/2"}, {"name": ""}, {"name": 1}, {"version": "1"}, {"requests": ["a::b"]}, {"requests": ["a@1", "a@1"]}, {"release": {"a": "other"}}, {"extra": 1})) | [schema_errors($rules[0])] | length]
+{"schema": "moa.package/1", "name": "a", "version": "1.0.0", "requests": ["a::b@1"], "release": {}}
+[1,1,1,1,1,1,1,1]
+
+include "schema"; import "moa.package.1.schema" as $rules; [schema_errors($rules[0])] | length
+{}
+5
+
+# A query has a result and a command has none.
+include "schema"; import "moa.capabilities.1.schema" as $rules; [("Query", "Command") as $kind | ("bool", null) as $returns | .modules[0].functions[0] += {$kind, $returns} | [schema_errors($rules[0])] | length]
+{"schema": "moa.capabilities/1", "modules": [{"name": "m", "version": 1, "structs": [], "events": [], "functions": [{"name": "a", "cost": 1, "accepts_dead": false, "params": [["b", "Entity"]], "doc": "a"}]}]}
+[0,1,1,0]
+
+include "schema"; [schema_errors({"type": "integer", "minimum": 1})]
+0
+["$ is under 1"]
+
+include "schema"; [schema_errors({"items": [{"type": "string"}], "additionalItems": false})]
+["a", "b"]
+["$[1] is not allowed"]
+
+# A keyword the check does not know is named.
+include "schema"; [unknown_keywords] | sort
+{"properties": {"a": {"maxLength": 1}}, "items": [{"format": "x"}]}
+["format","maxLength"]
+
+# Values of the host table.
+include "package"; [fits("u8", "i8", "f32", "bool", "Entity"; {})]
+255
+[true,false,true,false,true]
+
+include "package"; [fits("P"; {"P": [["x", "f32"]]}), fits("P"; {"P": [["y", "f32"]]}), fits("P"; {"P": [["x", "bool"]]})]
+{"x": 1.5}
+[true,false,false]
+
+# Each mistake of a package is named, and a package without one passes.
+include "package"; def tokens: [{"kind": "Word", "text": "use"}, {"kind": "Ident", "text": "m"}, {"kind": "NL", "text": ""}, {"kind": "Ident", "text": "entity"}, {"kind": "Ident", "text": "E"}, {"kind": "Mark", "text": "{"}]; {"schemas": {}, "manifest": {"requests": ["m@1"]}, "table": {"modules": [{"name": "m", "version": 1, "structs": [], "events": [{"name": "hit", "params": [["by", "Entity"]]}], "functions": [{"name": "q", "kind": "Query", "params": [], "returns": "bool"}, {"name": "c", "kind": "Command", "params": [["n", "u8"]], "returns": null}]}]}, "tokens": {"a": tokens}, "cases": {"a": .}} | ., (.cases.a.entity = "F"), (.cases.a.events[0].event = "gone"), (.cases.a.events[0].args = []), (.cases.a.events[0].commands[0] = ["m::c", 256]), (.cases.a.events[0].commands[0] = ["m::q"]), (.cases.a.queries["m::q"] = 1), (.cases.b = .cases.a | .tokens.b = [] | .cases |= del(.b)), (.manifest.requests = ["m@2"]), (.manifest.requests = []) | [package_errors]
+{"entity": "E", "queries": {"m::q": true}, "events": [{"event": "hit", "args": [1], "commands": [["m::c", 255]]}]}
+[]
+["a: the script has no entity F"]
+["a: the host has no event gone"]
+["a: hit has other parameters"]
+["a: m::c has other parameters"]
+["a: m::q is no Command"]
+["a: m::q does not answer a bool"]
+["the scripts are [\"a\",\"b\"] and the cases [\"a\"]"]
+["the host does not offer m@2"]
+["the manifest asks for [] and the scripts use [\"m\"]"]
+
+# A color that no token explains, and a token without its color.
+include "colors"; {"source": "if 1", "facts": {"declarations": [{"word": "on", "next": "Ident"}]}, "colors": {"patterns": [{"name": "keyword.moa", "match": "\\bif\\b"}]}, "tokens": .} | [color_errors | split(":")[0]]
+[{"kind": "Word", "line": 1, "column": 0, "text": "if"}]
+[]
+
+include "colors"; {"source": "if 1", "facts": {"declarations": [{"word": "on", "next": "Ident"}]}, "colors": {"patterns": [{"name": "keyword.moa", "match": "\\bif\\b"}]}, "tokens": .} | [color_errors | split(":")[0]]
+[{"kind": "IntLit", "line": 1, "column": 3, "text": "1"}]
+["no such color","no such token"]

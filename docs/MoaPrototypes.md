@@ -4,7 +4,7 @@ Six behaviors test the specification before a compiler exists. They stand in `pr
 
 ## Files
 
-- `moa.json` and `capabilities.json`: the package manifest and the host table the scripts are written against.
+- `moa.json` and `moa.capabilities.json`: the package manifest and the host table the scripts are written against.
 - `weapon.moa`: two fire modes, four triggers, magazine, reload and a shared or separate pool.
 - `pickup.moa`: collect up to what the player can hold, then come back or stay away.
 - `boss.moa`: phases by health or by a wave of escorts, weak parts, and attacks by chance, reach or order.
@@ -14,6 +14,7 @@ Six behaviors test the specification before a compiler exists. They stand in `pr
 ## Standing of the results
 
 - No MoA compiler ran these files. A throwaway interpreter, written from the pages, read, type checked and ran them. It is not in this repository, since MoA has one frontend.
+- `ci/build` runs the EBNF of the grammar page over each script and checks each case against the host table. It does not run a script.
 - The fuel in the cases follows the table of [MoaSandbox.md](specification/MoaSandbox.md). It gives the 17 of the elevator case. The open readings below can change other counts.
 
 ## Values
@@ -57,7 +58,7 @@ Each point names the page, what happened and a proposal. No page is changed here
 
 ### Leaves a reading open
 
-7. **Struct entries (MoaSandbox).** The table shows `"structs": []` only. The keys of a struct are a guess here: `name`, `fields` and `doc`.
+7. **Struct entries (MoaSandbox).** The table shows `"structs": []` only. The keys of a struct are a guess here and in the JSON schema: `name`, `fields` and `doc`.
 8. **Enums in the table (MoaSandbox).** A module cannot share an enum. The trigger kind is a bare `u8` with constants in the script.
 9. **Constants in `match` (MoaSemantics).** A pattern can be a path, and no page says if the path can be a `const`. The weapon uses `if`.
 10. **Literals beside an operator (MoaSemantics).** A literal takes the type its place asks for. The page does not say that the other side of `<` or the other bound of `for` asks. The interpreter reads it so.

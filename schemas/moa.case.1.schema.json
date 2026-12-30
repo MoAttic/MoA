@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "moa.case/1",
+  "description": "What a script does after each event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "kind", "entity", "queries", "events"],
+  "properties": {
+    "schema": { "const": "moa.case/1" },
+    "kind": { "description": "The specification gives the form of a Run case only", "const": "Run" },
+    "entity": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+    "queries": {
+      "type": "object",
+      "description": "The answer of each host query",
+      "propertyNames": { "$ref": "#/definitions/function" }
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event", "args", "state", "commands", "fuel"],
+        "properties": {
+          "event": { "type": "string", "minLength": 1 },
+          "args": { "type": "array" },
+          "state": { "type": "object" },
+          "commands": {
+            "type": "array",
+            "items": { "type": "array", "minItems": 1, "items": [{ "$ref": "#/definitions/function" }] }
+          },
+          "fuel": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "function": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)+$" }
+  }
+}

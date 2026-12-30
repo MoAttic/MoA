@@ -4,7 +4,7 @@ The suite decides what MoA is when a page and a program differ in practice. This
 
 ## Form of a case
 
-A case is one `.moa` file and one `.expect.json` file with the same name. Cases stand in a folder for each page of the specification. A case holds no name or asset of a game.
+A case is one `.moa` file and one `.expect.json` file with the same name. Cases stand in `tests/conformance/`, in a folder for each page of the specification. A case holds no name or asset of a game.
 
 | Kind | Proves |
 | --- | --- |

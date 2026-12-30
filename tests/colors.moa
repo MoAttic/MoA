@@ -1,0 +1,28 @@
+// Every kind of token that has a color, and words that look like one. "text" and 12 have none here.
+use engine::entity
+
+const HEX: u32 = 0x1F_00
+const BITS: u8 = 0b1_0
+const LONG: i32 = 1_000_000
+const SMALL: f32 = 1_0.5e-3
+const TEXT: str = "a \"b\" // 1.5 \u{1F600} if"
+
+entity Door {
+    state {
+        returned: i32 = 0
+    }
+
+    migrate(old: i32) {
+        self.returned = old
+    }
+
+    on touch(actor: Entity) {
+        var state = 1 // if 2
+        state = 3
+        entity::at_goal(self)
+        on(state)
+        for i in 0..8 {
+            iffy[i] = truex + 1.0
+        }
+    }
+}

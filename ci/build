@@ -1,34 +1,21 @@
 #!/usr/bin/env bash
-# The check of this repository: every Markdown page stays within its size bound and every
-# relative link between pages resolves. A README holds 80 lines and 4 KiB, a page 150 and 8 KiB.
+# The check of this repository. It lints every tracked file, builds the grammar program and the
+# Visual Studio Code extension, runs the unit tests, checks the examples and the built extension
+# and runs clang-tidy over the C files.
+# It needs Git, CMake, Ninja, GCC 14, jq and Clang 23 with clang-format and clang-tidy. It uses no
+# network and writes to build/ alone, with the extension in build/vscode. JOBS sets how many
+# programs run at once.
 #
 #   ci/build
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+jobs=${JOBS:-2}
 
-failed=0
-checked=0
-fail() {
-    echo "ci/build: $*" >&2
-    failed=1
-}
-
-while IFS= read -r -d '' page; do
-    checked=$((checked + 1))
-    lines=150
-    bytes=8192
-    if [[ ${page##*/} == README.md ]]; then
-        lines=80
-        bytes=4096
-    fi
-    (($(wc -l < "$page") <= lines)) || fail "$page is over $lines lines"
-    (($(wc -c < "$page") <= bytes)) || fail "$page is over $bytes bytes"
-    while IFS= read -r target; do
-        [[ $target == *://* || $target == '#'* ]] && continue
-        [[ -f $(dirname "$page")/${target%%#*} ]] || fail "$page links to the missing $target"
-    done < <(grep -oE '\]\([^) ]+\)' "$page" | sed -E 's/^\]\(//; s/\)$//')
-done < <(git ls-files -z '*.md')
-
-((checked > 0)) || fail "no Markdown page is tracked"
-((failed == 0)) || exit 1
-echo "ci/build: $checked pages checked"
+tools/lint.sh
+CC=${CC:-gcc-14} cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build -j "$jobs"
+ctest --test-dir build -j "$jobs" --output-on-failure --no-tests=error
+jq -L tools -L schemas --run-tests tests/tools.test
+tools/check_examples.sh build/moa_grammar
+tools/check_extension.sh build/moa_grammar build/vscode
+run-clang-tidy-23 -p build -j "$jobs" -quiet

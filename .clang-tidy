@@ -1,0 +1,17 @@
+---
+# Every finding is an error. The two excluded checks object to natural pairs of parameters and ask
+# for Annex K functions, which glibc does not have.
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  cert-*,
+  portability-*,
+  misc-redundant-expression,
+  misc-unused-parameters,
+  readability-braces-around-statements,
+  readability-const-return-type,
+  -bugprone-easily-swappable-parameters,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/(tools|tests)/.*'

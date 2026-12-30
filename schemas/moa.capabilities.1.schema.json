@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "moa.capabilities/1",
+  "description": "Everything a host offers to scripts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "modules"],
+  "properties": {
+    "schema": { "const": "moa.capabilities/1" },
+    "modules": { "type": "array", "items": { "$ref": "#/definitions/module" } }
+  },
+  "definitions": {
+    "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+    "typed": {
+      "type": "array",
+      "description": "Pairs of a name and a type",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": [{ "$ref": "#/definitions/name" }, { "$ref": "#/definitions/name" }]
+      }
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "structs", "functions", "events"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$" },
+        "version": { "type": "integer", "minimum": 1 },
+        "structs": { "type": "array", "items": { "$ref": "#/definitions/struct" } },
+        "functions": { "type": "array", "items": { "$ref": "#/definitions/function" } },
+        "events": { "type": "array", "items": { "$ref": "#/definitions/event" } }
+      }
+    },
+    "struct": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "fields", "doc"],
+      "properties": {
+        "name": { "$ref": "#/definitions/name" },
+        "fields": { "$ref": "#/definitions/typed" },
+        "doc": { "type": "string", "minLength": 1 }
+      }
+    },
+    "function": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "cost", "accepts_dead", "params", "returns", "doc"],
+      "properties": {
+        "name": { "$ref": "#/definitions/name" },
+        "kind": { "enum": ["Query", "Command"] },
+        "cost": { "type": "integer", "minimum": 0 },
+        "accepts_dead": { "type": "boolean" },
+        "params": { "$ref": "#/definitions/typed" },
+        "returns": { "type": ["string", "null"] },
+        "doc": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "kind": { "const": "Query" } } },
+      "then": { "properties": { "returns": { "type": "string", "description": "A query has a result" } } },
+      "else": { "properties": { "returns": { "type": "null", "description": "A command has no result" } } }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "params", "doc"],
+      "properties": {
+        "name": { "$ref": "#/definitions/name" },
+        "params": { "$ref": "#/definitions/typed" },
+        "doc": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

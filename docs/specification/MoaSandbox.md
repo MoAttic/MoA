@@ -8,7 +8,7 @@ No file, network, clock, thread, environment value, process, raw address or rand
 
 ## Capability table
 
-The host describes all it offers in one JSON file. The compiler, the editor and the runtime read this one file.
+The host describes all it offers in one JSON file, `moa.capabilities.json`. The compiler, the editor and the runtime read this one file.
 
 ```json
 {

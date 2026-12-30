@@ -2,7 +2,7 @@
 
 MoA is a small, sandboxed language for game behavior. A saved `.moa` file changes a running game at the next tick. The same file compiles to native code for a release.
 
-Status: designed and signed off, not built. No compiler, runtime or extension exists. MUST, MUST NOT and MAY have their RFC 2119 meaning on every MoA page.
+Status: designed and signed off, core not built. No compiler or runtime exists. The extension colors files and checks package files. MUST, MUST NOT and MAY have their RFC 2119 meaning on every MoA page.
 
 ## Pages
 
@@ -27,16 +27,16 @@ The pages also hold choices the design left to the specification, such as line e
 
 ## Parts
 
-| Part | Holds | Used by |
-| --- | --- | --- |
-| LanguageSpec | These pages and the conformance suite | Every other part |
-| LanguageFrontend | Lexer, parser, AST, type checker, safety verifier, Wasm emitter | Editor, runtime, backend |
-| LanguageRuntime | Wasmtime host, tick boundary swap, state migration | A host in development |
-| LanguageBackend | LLVM or WAMR AOT build of the same Wasm | A host in release |
-| LanguageSandbox | Capability table, limits, fault records | Runtime and backend |
-| LanguageEditor | Visual Studio Code extension and LSP client | People who write `.moa` |
+| Part | Folder | Holds | Used by |
+| --- | --- | --- | --- |
+| LanguageSpec | `docs/specification/`, `schemas/`, `tests/` | These pages and the conformance suite | Every other part |
+| LanguageFrontend | `compiler/` | Lexer, parser, AST, type checker, safety verifier, Wasm emitter | Editor, runtime, backend |
+| LanguageRuntime | `runtime/` | Wasmtime host, tick boundary swap, state migration | A host in development |
+| LanguageBackend | `compiler/` | LLVM or WAMR AOT build of the same Wasm | A host in release |
+| LanguageSandbox | `runtime/` | Capability table, limits, fault records | Runtime and backend |
+| LanguageEditor | `editors/vscode/` | Visual Studio Code extension and LSP client | People who write `.moa` |
 
-There is one frontend. No part has a second parser, a second type checker or a second list of keywords.
+[Layout.md](../Layout.md) says which folder may use which. There is one frontend. No part has a second parser, a second type checker or a second list of keywords.
 
 ## A complete script
 

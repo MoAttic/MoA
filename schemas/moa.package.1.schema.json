@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "moa.package/1",
+  "description": "The manifest of a MoA package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "name", "version", "requests", "release"],
+  "properties": {
+    "schema": { "const": "moa.package/1" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "requests": {
+      "type": "array",
+      "description": "Host modules the scripts use, each with its version",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*@[1-9][0-9]*$" }
+    },
+    "release": {
+      "type": "object",
+      "description": "The backend of each release target",
+      "additionalProperties": { "enum": ["object", "wamr-aot"] }
+    }
+  }
+}

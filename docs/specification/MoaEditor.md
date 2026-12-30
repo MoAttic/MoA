@@ -2,6 +2,8 @@
 
 Version one of the extension has four parts: semantic colors, live diagnostics, an interactive AST inspector and live reload status. All language knowledge comes from the compiler. [LiveScriptLanguage.md](LiveScriptLanguage.md) is the entry page.
 
+`editors/vscode/` holds the parts that need no server: the language, its configuration, the TextMate grammar and the JSON validation. The rest of this page waits for the compiler.
+
 ## Shape
 
 - The extension starts `moa lsp`, the compiler of [MoaCompiler.md](MoaCompiler.md), and speaks LSP over standard input and output.
@@ -16,9 +18,9 @@ Version one of the extension has four parts: semantic colors, live diagnostics, 
 | --- | --- |
 | Language | Id `moa`, extension `.moa` |
 | Language configuration | Comments, brackets, indentation |
-| TextMate grammar | Comments, strings, numbers, reserved words. Generated from the compiler |
+| TextMate grammar | Comments, strings, numbers, reserved words. Made at build from [MoaGrammar.md](MoaGrammar.md) |
 | Semantic token scopes | A fallback for themes without semantic colors |
-| JSON validation | Schemas of `moa.json` and the capability table |
+| JSON validation | Schemas of `moa.json` and `moa.capabilities.json` |
 | View | MoA AST in the Explorer |
 | Status bar item | State of the last reload |
 | Commands | Restart Server, Show AST, Reload Now, Show Last Reload |

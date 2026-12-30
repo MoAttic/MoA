@@ -1,0 +1,30 @@
+{
+  "name": "moa",
+  "displayName": "MoA (Modular Assembly)",
+  "description": "Colors and editing rules for .moa files, and checks for MoA package files.",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "moa",
+        "aliases": ["MoA"],
+        "extensions": [".moa"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "moa",
+        "scopeName": "source.moa",
+        "path": "./syntaxes/moa.tmLanguage.json"
+      }
+    ],
+    "jsonValidation": [
+      { "fileMatch": "moa.json", "url": "./schemas/moa.package.1.schema.json" },
+      { "fileMatch": "moa.capabilities.json", "url": "./schemas/moa.capabilities.1.schema.json" }
+    ]
+  }
+}
