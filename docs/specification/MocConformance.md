@@ -1,0 +1,135 @@
+# MoC conformance and roadmap
+
+The suite decides what MoC is when a page and a program differ in practice. This page holds its form, the diagnostic codes and the two phases. [LiveScriptLanguage.md](LiveScriptLanguage.md) is the entry page.
+
+## Form of a case
+
+A case is one `.moc` file and one `.expect.json` file with the same name. Cases stand in a folder for each page of the specification. A case holds no name or asset of a game.
+
+| Kind | Proves |
+| --- | --- |
+| `Accept` | The file compiles. The AST equals the stored text |
+| `Reject` | The file fails with exactly the listed codes and ranges |
+| `Run` | Events give the listed state, commands and fuel after each event |
+| `Fault` | A handler stops with the code, unchanged state and no commands |
+| `Reload` | Two versions of a file give the listed migration or refusal |
+
+A `Run` case for the elevator of the entry page:
+
+```json
+{
+  "schema": "moc.case/1",
+  "kind": "Run",
+  "entity": "Elevator",
+  "queries": { "engine::entity::is_player": true },
+  "events": [
+    {
+      "event": "touch",
+      "args": [2],
+      "state": { "phase": 1, "timer_s": 0.0 },
+      "commands": [
+        ["engine::sound::play", 1, "lift_move"],
+        ["engine::entity::move_z", 1, 4.0, 2.5]
+      ],
+      "fuel": 17
+    }
+  ]
+}
+```
+
+- The suite brings its own capability table and a host that answers queries from the case.
+- Float values are compared by their bits. The file writes them in the shortest decimal form that reads back the same.
+- `Run`, `Fault` and `Reload` cases run in the dev tier. `Run` and `Fault` cases also run in each release backend. All results MUST be equal.
+
+## Coverage
+
+1. Each rule of the grammar has an `Accept` and a `Reject` case.
+2. Each MUST of the specification names its case. A rule without a case fails the suite.
+3. Each diagnostic code has a case that gives it.
+4. Each fault has a case that proves the state did not change and no command was sent.
+5. Each row of the migration table has a `Reload` case.
+6. A generator makes random valid programs from the EBNF and compares the tiers. A program that differs becomes a case.
+7. Random bytes and random edits of valid files never crash or hang the frontend.
+
+## Diagnostic codes
+
+A code never changes its meaning and is never used again. Code families: 1 tokens, 2 syntax, 3 meaning, 4 capabilities, 5 reload, 6 faults. The family 5 stands in [MocHotReload.md](MocHotReload.md).
+
+| Code | Condition |
+| --- | --- |
+| `MOC1001` | A character that starts no token |
+| `MOC1002` | A string or comment without its end |
+| `MOC1003` | A malformed number |
+| `MOC2001` | A token the grammar does not allow here |
+| `MOC2002` | `else` on its own line |
+| `MOC2003` | A chained comparison |
+| `MOC3001` | A type that does not match |
+| `MOC3002` | A constant outside its type |
+| `MOC3003` | A path without a `return` |
+| `MOC3004` | Recursion |
+| `MOC3005` | A dropped result |
+| `MOC3006` | A `match` with a missing or repeated value |
+| `MOC3007` | An unknown name |
+| `MOC3008` | A name that hides another |
+| `MOC3009` | A write to a value that cannot change |
+| `MOC3010` | A state block that is second, not first or holds a `str` |
+| `MOC3011` | A constant index outside the array |
+| `MOC3012` | A constant expression that is not constant |
+| `MOC3013` | A `migrate` block that calls a host function |
+| `MOC4001` | A module, function or event the table does not have |
+| `MOC4002` | A module the package does not request |
+| `MOC4003` | A version the host does not offer |
+| `MOC4004` | A handler with other parameter types than its event |
+| `MOC6001` | Fuel spent |
+| `MOC6002` | An index outside the array |
+| `MOC6003` | A division by zero or past the range |
+| `MOC6004` | Too many commands |
+| `MOC6005` | A dead handle or a failed host function |
+
+## Phase one: core language
+
+Each step ends when its proof is green in CI.
+
+| Step | Holds | Proof |
+| --- | --- | --- |
+| 1 | Repository, these pages as public pages, the case format | The grammar parses each example of the pages |
+| 2 | Lexer, parser, AST | `Accept` and `Reject` cases of families 1 and 2 |
+| 3 | Type checker, capability table | Cases of families 3 and 4 |
+| 4 | Wasm emitter, verifier, fuel | `Run` and `Fault` cases on Wasmtime |
+| 5 | Reload and migration | `Reload` cases |
+| 6 | Release backends | All `Run` and `Fault` cases with equal bits on x86-64 and arm64 |
+| 7 | Extension version one | The list at the end of [MocEditor.md](MocEditor.md) |
+| 8 | The elevator in a sample host | A recording of an edit that takes effect while the lift moves |
+
+Phase one is done when all steps are green and the bench has published reload time and speed of our own scripts.
+
+## Phase two: compilable rules
+
+Phase two starts after phase one is done. It adds `rule` as a new kind of declaration. A rule states a condition over plain facts and a verdict. MoEcosystem can then compile a written specification and run it, without a second engine.
+
+This sketch shows the direction. It is not part of the grammar:
+
+```text
+rule DocsStayShort(file: DocFile) {
+    when file.extension == "md"
+    require file.lines <= 150
+    message "Split the page by topic."
+}
+```
+
+- A rule is pure. It has no state, no `self` and no commands. It MAY use queries.
+- A rule compiles to one Wasm function in the same module form, with the same fuel, faults and tiers.
+- A verdict is `Pass`, `Fail` or `NotApplicable`. A fault is never a pass.
+- The verdict names the rule, the source line and the facts that decided it.
+- `rule`, `when`, `require` and `message` act as keywords inside the new declaration only, so each phase one file stays valid.
+- Text fields need string comparison, which phase one does not have. Phase two specifies it first.
+
+Phase two needs its own signed-off design before its grammar enters [MocGrammar.md](MocGrammar.md).
+
+## Open points
+
+- The language the frontend is written in.
+- The publisher id of the extension.
+- Sharing source between `.moc` files. Phase one compiles each file alone.
+- Player made scripts in a released game. They need a sandboxed tier on the player's machine, and native artifacts from players stay refused.
+- Reload in a networked match. Phase one refuses it.
