@@ -57,6 +57,8 @@ while IFS= read -r folder; do
 done < <(comm -23 <(echo "$named") <(echo "$held"))
 
 for file in "${files[@]}"; do
+    # A picture is not text and has no line ends.
+    [[ $file != *.png ]] || continue
     if grep -qE '[[:blank:]]$' "$file" || [[ -n $(tail -c 1 "$file") ]]; then
         fail "$file has a blank at the end of a line or no line end at its end"
     fi

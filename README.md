@@ -1,10 +1,24 @@
 <p align="center"><a href="https://github.com/MoAttic/CakeUnbake">unbake</a> | <a href="https://github.com/MoAttic/MoTech">motech</a> | <a href="https://github.com/MoAttic/Shimmy">shimmy</a> | <a href="https://github.com/MoAttic/MoA"><b>moa</b></a></p>
 
-# MoA
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/moa-banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/moa-banner-light.png">
+    <img alt="MoA" src="docs/assets/moa-banner-light.png" width="380">
+  </picture>
+</p>
 
 MoA is a small, sandboxed language for game behavior. It is designed so that a saved `.moa` file changes a running game at the next tick, and the same file compiles to native code for a release.
 
 Status: designed and signed off, core not built. This repository holds the specification, example scripts and a first Visual Studio Code extension that colors `.moa` files. No compiler or runtime exists.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/moa-bird-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/moa-bird-light.png">
+    <img alt="Line drawing of a moa" src="docs/assets/moa-bird-light.png" width="240">
+  </picture>
+</p>
 
 ## Layout
 
