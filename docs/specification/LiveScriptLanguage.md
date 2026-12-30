@@ -95,6 +95,7 @@ entity Elevator {
 ## Boundary
 
 - MoA holds no name, number or feature of a game. A host brings its functions and events as data in a capability table.
+- The language has no word of a genre. Ammunition, health, a boss or a lap is a function, a struct or an event of a module that a host offers.
 - MoA does not depend on MoTech. MoTech reaches MoA through a plugin in its own folder under `plugins/`, as it reaches Jolt, so the engine core keeps zero third party dependencies.
 - MoEcosystem is a later host. It runs phase two rules and needs no game engine.
 

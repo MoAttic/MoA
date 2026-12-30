@@ -41,6 +41,12 @@ The host describes all it offers in one JSON file, `moa.capabilities.json`. The 
 - An event reaches a script that uses the module which declares it. Two used modules MUST NOT declare the same event name.
 - Inside one version a module MAY only add functions and events. A changed signature, kind, cost or meaning needs a new version. A host MAY offer two versions side by side.
 
+## Module names
+
+- An `engine::` module serves every genre. It SHOULD NOT hold a rule of one, such as health, ammunition or a team.
+- A `play::` module holds rules of one kind of game, such as weapons, mechanisms or vehicles. A host offers the ones its game needs and no others.
+- An event that more than one `play::` module needs SHOULD stand in a module of its own, since a script cannot use two modules that declare it.
+
 ## Queries and commands
 
 | Kind | Result | When it acts |

@@ -159,7 +159,7 @@
           "params": [["target", "Entity"]], "returns": null, "doc": "Starts the death of the boss." }
       ],
       "events": [
-        { "name": "hit", "params": [["source", "Entity"], ["part", "u32"], ["damage", "f32"]], "doc": "A shot or blast reached a part." },
+        { "name": "hit", "params": [["source", "Entity"], ["part", "u32"], ["damage", "f32"]], "doc": "Damage reached a part." },
         { "name": "escort_died", "params": [], "doc": "An escort of the boss died." }
       ]
     },

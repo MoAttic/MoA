@@ -72,6 +72,16 @@ Each point names the page, what happened and a proposal. No page is changed here
 15. **State and values.** The elevator case lists two of its six fields. No text says if a missing field is unchecked. The form of an enum, a struct and an array in JSON is not given. The cases here list every field, write an enum as its number and a struct as an object.
 16. **Public or private.** Step 1 of phase one asks for "these pages as public pages", and decision 2 of the entry page says "standalone public framework package". This repository is private. Step 1 cannot end as written. Proposal: "Repository, these pages, the case format", with publishing as a step of its own.
 
+### Fit for other genres
+
+The language needs no change for a game without a shooter in it. These points are in the host table and the scripts.
+
+17. **Who may act.** Lift, pickup, trigger and teleporter ask `entity::is_player`, so no tank or helper that a bot drives can use them. Proposal: a query of the host that says if this actor may use this thing.
+18. **Damage.** `hit` is an event of `play::boss` and `hurt` a function of `engine::entity`. A wall that breaks would have to use the boss module. Proposal: `play::damage` holds both.
+19. **Weapon.** One or two modes and no mount. A hull gun beside a turret gun needs a mount number in `fire`.
+20. **Pickup.** `Grant` has no duration, so a power up that ends cannot be written.
+21. **No module yet** for orders to a squad, for what a radar sees or for driving.
+
 ## Not covered
 
 - `migrate` blocks and reload, both release backends and two sizes of limits.
