@@ -1,15 +1,15 @@
-# MoC hot reload
+# MoA hot reload
 
 A saved file replaces its running module between two ticks. Entities keep their state. [LiveScriptLanguage.md](LiveScriptLanguage.md) is the entry page.
 
 ## Why it is safe
 
-State lives in tables of the host and not in the module, see [MocSandbox.md](MocSandbox.md). A module holds no pointer into the world and the world holds none into a module. Replacing code therefore leaves nothing dangling.
+State lives in tables of the host and not in the module, see [MoaSandbox.md](MoaSandbox.md). A module holds no pointer into the world and the world holds none into a module. Replacing code therefore leaves nothing dangling.
 
 ## Steps of a reload
 
 1. The file is saved. The compiler checks it and emits a module. An error stops here and shows in the editor.
-2. The compiler sends the module to the host over the reload endpoint of [MocEditor.md](MocEditor.md).
+2. The compiler sends the module to the host over the reload endpoint of [MoaEditor.md](MoaEditor.md).
 3. A worker thread verifies the module, checks its requests and limits, and compiles it with Cranelift.
 4. At the next tick boundary the host plans the migration of every entity of that module into a second table.
 5. The host runs the matching `migrate` blocks on the second table.
@@ -44,7 +44,7 @@ The host compares the layout of the running module with the new one. Fields matc
 
 A `migrate` block takes left over fields. Its parameters give their old names and types. This part of a new elevator renames `timer_s` and turns the number `phase` into an enum. The other fields and the handlers are left out here:
 
-```moc
+```moa
 enum Phase: u8 { Down, Rising, Waiting, Falling }
 
 entity Elevator {
@@ -82,12 +82,12 @@ The host refuses a reload in these cases and keeps the old module:
 
 | Code | Cause |
 | --- | --- |
-| `MOC5001` | A new field is unset, since the type changed and no block assigns it on every path |
-| `MOC5002` | A `migrate` block faulted |
-| `MOC5003` | Live entities use an `entity` that the new file does not have |
-| `MOC5004` | The module asks for a grant or passes a limit of the host |
-| `MOC5005` | The verifier refused the module |
-| `MOC5006` | The host is in a networked match or plays a replay |
+| `MOA5001` | A new field is unset, since the type changed and no block assigns it on every path |
+| `MOA5002` | A `migrate` block faulted |
+| `MOA5003` | Live entities use an `entity` that the new file does not have |
+| `MOA5004` | The module asks for a grant or passes a limit of the host |
+| `MOA5005` | The verifier refused the module |
+| `MOA5006` | The host is in a networked match or plays a replay |
 
 A field that is left over at the end and has no new field of its name is dropped. The report names each dropped field and the number of entities, so a renamed field without a block shows at once.
 
@@ -108,8 +108,8 @@ Each reload ends in one record for the editor and the log:
 
 ```json
 {
-  "schema": "moc.reload/1",
-  "file": "elevator.moc",
+  "schema": "moa.reload/1",
+  "file": "elevator.moa",
   "module": "sha256:<digest>",
   "result": "Swapped",
   "tick": 18204,

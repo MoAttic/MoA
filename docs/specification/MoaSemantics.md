@@ -1,6 +1,6 @@
-# MoC semantics
+# MoA semantics
 
-This page gives the constructs of [MocGrammar.md](MocGrammar.md) their meaning. Codes such as `MOC3001` stand in [MocConformance.md](MocConformance.md).
+This page gives the constructs of [MoaGrammar.md](MoaGrammar.md) their meaning. Codes such as `MOA3001` stand in [MoaConformance.md](MoaConformance.md).
 
 ## Types
 
@@ -25,7 +25,7 @@ This page gives the constructs of [MocGrammar.md](MocGrammar.md) their meaning. 
 
 ## Constants and conversions
 
-- A number literal has no type of its own. It takes the type its place asks for and MUST fit it, else `MOC3002`.
+- A number literal has no type of its own. It takes the type its place asks for and MUST fit it, else `MOA3002`.
 - With no type asked for, an integer literal is `i32` and a float literal is `f32`.
 - An integer literal never becomes a float. Write `1.0`.
 - A float literal rounds to the nearest value, ties to even.
@@ -47,9 +47,9 @@ Built-in functions: `sqrt`, `abs`, `floor`, `ceil`, `trunc`, `round_even`, `min`
 
 - Operands and arguments are evaluated from left to right. `&&` and `||` skip the right side when the left side decides.
 - Integer `+`, `-`, `*` and unary `-` wrap at the width of the type. A shift count uses its low bits, as many as the width needs. `>>` keeps the sign of a signed value.
-- Integer division rounds toward zero. A division by zero and the smallest value divided by `-1` fault with `MOC6003`. The smallest value `% -1` is 0.
+- Integer division rounds toward zero. A division by zero and the smallest value divided by `-1` fault with `MOA6003`. The smallest value `% -1` is 0.
 - Float operations follow IEEE 754 with ties to even. A multiply and an add are never fused. A NaN is the canonical NaN in a state field and in an argument of a host function.
-- An index is an integer. One outside the array faults with `MOC6002`. A constant index outside the array is a compile error.
+- An index is an integer. One outside the array faults with `MOA6002`. A constant index outside the array is a compile error.
 - `if` and `while` take a `bool`.
 - `for i in a..b` evaluates both bounds once, runs from `a` to `b - 1` and does not run when `b <= a`. Both bounds have one integer type and `i` cannot change.
 - `match` takes an integer, a `bool` or an enum. It MUST cover every value or have one `else` arm as its last arm. A value MUST NOT appear twice.
@@ -64,7 +64,7 @@ Built-in functions: `sqrt`, `abs`, `floor`, `ceil`, `trunc`, `round_even`, `min`
 
 ## Entities
 
-```moc
+```moa
 use engine::entity
 use engine::sound
 
@@ -111,7 +111,7 @@ entity Door {
 - `self` alone is the `Entity` handle. `self.name` is a state field and `self.name()` a function of the same entity. State of another entity cannot be read or written.
 - `on` handles an event of the host. The name and the parameter types MUST match the capability table. Names of parameters are free. An entity has at most one handler for each event.
 - A handler returns nothing. `return` alone ends it early.
-- `migrate` is described in [MocHotReload.md](MocHotReload.md).
+- `migrate` is described in [MoaHotReload.md](MoaHotReload.md).
 - Nothing outlives a handler except the state fields. A file has no global variable.
 
 ## Faults

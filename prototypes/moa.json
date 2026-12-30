@@ -1,5 +1,5 @@
 {
-  "schema": "moc.package/1",
+  "schema": "moa.package/1",
   "name": "prototypes",
   "version": "0.1.0",
   "requests": [

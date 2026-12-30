@@ -1,29 +1,29 @@
-# MoC (Modular C)
+# MoA (Modular Assembly)
 
-MoC is a small, sandboxed language for game behavior. A saved `.moc` file changes a running game at the next tick. The same file compiles to native code for a release.
+MoA is a small, sandboxed language for game behavior. A saved `.moa` file changes a running game at the next tick. The same file compiles to native code for a release.
 
-Status: designed and signed off, not built. No compiler, runtime or extension exists. MUST, MUST NOT and MAY have their RFC 2119 meaning on every MoC page.
+Status: designed and signed off, not built. No compiler, runtime or extension exists. MUST, MUST NOT and MAY have their RFC 2119 meaning on every MoA page.
 
 ## Pages
 
-- [MocGrammar.md](MocGrammar.md): tokens, line ends and the full EBNF grammar.
-- [MocSemantics.md](MocSemantics.md): types, conversions, evaluation, entities, faults.
-- [MocCompiler.md](MocCompiler.md): the shared frontend, the Wasm module, the dev tier and the release tier.
-- [MocSandbox.md](MocSandbox.md): the capability table, limits, fuel and what a host owes a script.
-- [MocHotReload.md](MocHotReload.md): the swap at a tick boundary and the state migration rules.
-- [MocEditor.md](MocEditor.md): version one of the Visual Studio Code extension.
-- [MocConformance.md](MocConformance.md): the test suite, the diagnostic codes, phase one and phase two.
+- [MoaGrammar.md](MoaGrammar.md): tokens, line ends and the full EBNF grammar.
+- [MoaSemantics.md](MoaSemantics.md): types, conversions, evaluation, entities, faults.
+- [MoaCompiler.md](MoaCompiler.md): the shared frontend, the Wasm module, the dev tier and the release tier.
+- [MoaSandbox.md](MoaSandbox.md): the capability table, limits, fuel and what a host owes a script.
+- [MoaHotReload.md](MoaHotReload.md): the swap at a tick boundary and the state migration rules.
+- [MoaEditor.md](MoaEditor.md): version one of the Visual Studio Code extension.
+- [MoaConformance.md](MoaConformance.md): the test suite, the diagnostic codes, phase one and phase two.
 
 ## Signed-off decisions
 
-1. Mo stands for Modular, in MoTech (Modular Tech) and MoC (Modular C).
-2. The package is MoC, with the series token `moc` and the file extension `.moc`. It is the fourth standalone public framework package.
+1. Mo stands for Modular, in MoTech (Modular Tech) and MoA (Modular Assembly).
+2. The package is MoA, with the series token `moa` and the file extension `.moa`. It is the fourth standalone public framework package.
 3. Every compile goes through a WebAssembly core. Wasmtime with Cranelift runs it in live development. LLVM or WAMR AOT builds it for release.
 4. Version one of the Visual Studio Code extension uses one shared compiler LSP with semantic colors, live diagnostics, an interactive AST inspector and live reload status.
 5. Phase one ships the core language, the EBNF grammar and the conformance suite. Phase two adds compilable `rule` blocks.
-6. MoC stays apart from every game during design and bring-up.
+6. MoA stays apart from every game during design and bring-up.
 
-The pages also hold choices the design left to the specification, such as line ends, migration blocks and fuel costs. [MocConformance.md](MocConformance.md) lists the open points.
+The pages also hold choices the design left to the specification, such as line ends, migration blocks and fuel costs. [MoaConformance.md](MoaConformance.md) lists the open points.
 
 ## Parts
 
@@ -34,7 +34,7 @@ The pages also hold choices the design left to the specification, such as line e
 | LanguageRuntime | Wasmtime host, tick boundary swap, state migration | A host in development |
 | LanguageBackend | LLVM or WAMR AOT build of the same Wasm | A host in release |
 | LanguageSandbox | Capability table, limits, fault records | Runtime and backend |
-| LanguageEditor | Visual Studio Code extension and LSP client | People who write `.moc` |
+| LanguageEditor | Visual Studio Code extension and LSP client | People who write `.moa` |
 
 There is one frontend. No part has a second parser, a second type checker or a second list of keywords.
 
@@ -42,7 +42,7 @@ There is one frontend. No part has a second parser, a second type checker or a s
 
 This elevator goes up when a player touches it, waits, and goes down.
 
-```moc
+```moa
 use engine::entity
 use engine::sound
 
@@ -82,7 +82,7 @@ entity Elevator {
 }
 ```
 
-[MocCompiler.md](MocCompiler.md) shows the Wasm that the `touch` handler becomes.
+[MoaCompiler.md](MoaCompiler.md) shows the Wasm that the `touch` handler becomes.
 
 ## Principles
 
@@ -94,8 +94,8 @@ entity Elevator {
 
 ## Boundary
 
-- MoC holds no name, number or feature of a game. A host brings its functions and events as data in a capability table.
-- MoC does not depend on MoTech. MoTech reaches MoC through a plugin in its own folder under `plugins/`, as it reaches Jolt, so the engine core keeps zero third party dependencies.
+- MoA holds no name, number or feature of a game. A host brings its functions and events as data in a capability table.
+- MoA does not depend on MoTech. MoTech reaches MoA through a plugin in its own folder under `plugins/`, as it reaches Jolt, so the engine core keeps zero third party dependencies.
 - MoEcosystem is a later host. It runs phase two rules and needs no game engine.
 
 ## Related

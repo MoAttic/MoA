@@ -1,4 +1,4 @@
-# MoC sandbox
+# MoA sandbox
 
 A script can compute, keep state and call the host functions it was granted. This page is the contract between a script and its host. [LiveScriptLanguage.md](LiveScriptLanguage.md) is the entry page.
 
@@ -12,7 +12,7 @@ The host describes all it offers in one JSON file. The compiler, the editor and 
 
 ```json
 {
-  "schema": "moc.capabilities/1",
+  "schema": "moa.capabilities/1",
   "modules": [
     {
       "name": "engine::entity",
@@ -52,11 +52,11 @@ A query after a command in the same handler sees the world without that command.
 
 ## Package manifest
 
-A package is a folder with `moc.json` and its `.moc` files.
+A package is a folder with `moa.json` and its `.moa` files.
 
 ```json
 {
-  "schema": "moc.package/1",
+  "schema": "moa.package/1",
   "name": "lifts",
   "version": "1.0.0",
   "requests": ["engine::entity@1", "engine::sound@1"],
@@ -64,7 +64,7 @@ A package is a folder with `moc.json` and its `.moc` files.
 }
 ```
 
-- `use` of a module that `requests` does not list is `MOC4002`.
+- `use` of a module that `requests` does not list is `MOA4002`.
 - A script gets a module when the package requests it and the host grants it. The host decides per package. A request without a grant refuses the package at load and names the module.
 - `use` names host modules. Sharing source between files is an open point.
 
@@ -77,8 +77,8 @@ The host sets each limit. A missing limit is an error, since no value fits every
 | `memory_pages` | Wasm pages of a module | Refused at load |
 | `state_bytes` | State record of one entity | Refused at load |
 | `stack_bytes` | Deepest stack, known by the compiler | Refused at load |
-| `fuel_per_event` | Work of one handler | Fault `MOC6001` |
-| `commands_per_event` | Commands of one handler | Fault `MOC6004` |
+| `fuel_per_event` | Work of one handler | Fault `MOA6001` |
+| `commands_per_event` | Commands of one handler | Fault `MOA6004` |
 
 One tick costs at most `fuel_per_event` times the events delivered in it.
 
@@ -88,19 +88,19 @@ Fuel counts work on the source, so an optimizer cannot change it.
 
 | Work | Cost |
 | --- | --- |
-| Start of a handler, a migration or a MoC function | 1 |
+| Start of a handler, a migration or a MoA function | 1 |
 | Each statement that runs, a block without its own cost | 1 |
 | Each round of `while` or `for` | 1 |
 | A copy, comparison or fill of a struct or array | 1 for each started 64 bytes |
 | A host function | `cost` of the capability table |
 
-- Charges are taken together at the start of each straight run of code. A run ends at a branch, at the start and end of a loop, at the right side of `&&` and `||` and after a call of a MoC function. When a run has too little fuel, `MOC6001` is the fault and nothing of the run happens.
+- Charges are taken together at the start of each straight run of code. A run ends at a branch, at the start and end of a loop, at the right side of `&&` and `||` and after a call of a MoA function. When a run has too little fuel, `MOA6001` is the fault and nothing of the run happens.
 - Fuel below zero faults. A handler that ends with exactly zero is complete.
 - Fuel left over is not saved for a later event.
 
 ## State and memory
 
-- The host keeps one record for each entity in a table of its own, in the layout of `moc.layout`. Unused bytes are zero.
+- The host keeps one record for each entity in a table of its own, in the layout of `moa.layout`. Unused bytes are zero.
 - Before a handler the host copies the record into the memory of the module. After a handler without a fault it copies the record back. After a fault it drops the copy.
 - The rest of the memory holds constants and the stack. A handler never sees a value that an earlier handler left there.
 - A module never receives a host address. A host function checks each address and byte count it receives against the memory.
@@ -108,7 +108,7 @@ Fuel counts work on the source, so an optimizer cannot change it.
 ## Handles
 
 - An `Entity` names one object and its generation. A handle to a removed object never names a new one.
-- A dead handle passed to a function with `accepts_dead` false faults with `MOC6005`. A host SHOULD offer one query that accepts a dead handle and says if the object lives.
+- A dead handle passed to a function with `accepts_dead` false faults with `MOA6005`. A host SHOULD offer one query that accepts a dead handle and says if the object lives.
 
 ## What a host owes
 
@@ -123,5 +123,5 @@ Fuel counts work on the source, so an optimizer cannot change it.
 
 - The plugin maps `MoTechTickRate` to `dt` and runs handlers inside the tick of the GameMod.
 - A game brings its capability table and its values. MoTech ships generic modules for scene, physics, audio and input only.
-- A pack MAY hold `.moc` and `.wasm`. MoTech packs MUST NOT hold native code, so a pack never holds a release artifact.
-- Console scripts stay `.cfg` and pack data stays `.json`. MoC replaces neither.
+- A pack MAY hold `.moa` and `.wasm`. MoTech packs MUST NOT hold native code, so a pack never holds a release artifact.
+- Console scripts stay `.cfg` and pack data stays `.json`. MoA replaces neither.

@@ -1,5 +1,5 @@
 {
-  "schema": "moc.case/1",
+  "schema": "moa.case/1",
   "kind": "Run",
   "entity": "Lift",
   "queries": {

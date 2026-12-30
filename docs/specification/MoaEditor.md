@@ -1,29 +1,27 @@
-# MoC in Visual Studio Code
+# MoA in Visual Studio Code
 
 Version one of the extension has four parts: semantic colors, live diagnostics, an interactive AST inspector and live reload status. All language knowledge comes from the compiler. [LiveScriptLanguage.md](LiveScriptLanguage.md) is the entry page.
 
 ## Shape
 
-- The extension starts `moc lsp`, the compiler of [MocCompiler.md](MocCompiler.md), and speaks LSP over standard input and output.
+- The extension starts `moa lsp`, the compiler of [MoaCompiler.md](MoaCompiler.md), and speaks LSP over standard input and output.
 - The extension has no parser, type checker or keyword list of its own.
 - The server keeps the AST of each open file and parses again on each change. Editor and build share the code and the diagnostics.
-- One server serves one workspace. It reads `moc.json` and the capability table of each package and reads them again when they change.
+- One server serves one workspace. It reads `moa.json` and the capability table of each package and reads them again when they change.
 - The extension ships the server for each supported platform. It refuses a server of another version and names both versions.
 
 ## Contributions
 
 | Contribution | Content |
 | --- | --- |
-| Language | Id `moc`, extension `.moc` |
+| Language | Id `moa`, extension `.moa` |
 | Language configuration | Comments, brackets, indentation |
 | TextMate grammar | Comments, strings, numbers, reserved words. Generated from the compiler |
 | Semantic token scopes | A fallback for themes without semantic colors |
-| JSON validation | Schemas of `moc.json` and the capability table |
-| View | MoC AST in the Explorer |
+| JSON validation | Schemas of `moa.json` and the capability table |
+| View | MoA AST in the Explorer |
 | Status bar item | State of the last reload |
 | Commands | Restart Server, Show AST, Reload Now, Show Last Reload |
-
-Qt also writes generated files that end in `.moc`. A person with both adds a `files.associations` entry for the Qt folder. The extension changes no association by itself.
 
 ## Language server
 
@@ -64,12 +62,12 @@ The server sends standard token types, so every theme works.
 - The server sends diagnostics after each change. The goal is under 50 ms for a file of 1000 lines.
 - The parser recovers at the next line end or closing brace, so one mistake does not hide the next.
 - A message states the condition, the found value and the fix. It names no internal type.
-- Codes come from [MocConformance.md](MocConformance.md) and link to their entry.
+- Codes come from [MoaConformance.md](MoaConformance.md) and link to their entry.
 - Reload refusals and faults of the running game appear at their source line. They leave when the next swap succeeds or the file changes.
 
 ## AST inspector
 
-The inspector is a tree view that shows the AST the compiler uses. The request is `moc/syntaxTree`. It returns nodes with an id, kind, range, children and facts.
+The inspector is a tree view that shows the AST the compiler uses. The request is `moa/syntaxTree`. It returns nodes with an id, kind, range, children and facts.
 
 - Selecting a node selects its source. Moving the cursor reveals the smallest node around it.
 - A node shows its kind and name. Its details show the type, the constant value, the fuel charge and the state offset where they exist.
@@ -80,10 +78,10 @@ The inspector is a tree view that shows the AST the compiler uses. The request i
 
 ## Live reload
 
-The host opens a reload endpoint in development. It is a Unix domain socket, or a named pipe on Windows, open to the current user only. `moc.json` holds no address. The workspace setting `moc.reload.endpoint` names it.
+The host opens a reload endpoint in development. It is a Unix domain socket, or a named pipe on Windows, open to the current user only. `moa.json` holds no address. The workspace setting `moa.reload.endpoint` names it.
 
-- On save the server compiles and sends the module. `moc watch` sends the same message without an editor.
-- The host answers with the record of [MocHotReload.md](MocHotReload.md). It also sends each fault.
+- On save the server compiles and sends the module. `moa watch` sends the same message without an editor.
+- The host answers with the record of [MoaHotReload.md](MoaHotReload.md). It also sends each fault.
 - The first message of each side holds the protocol version, the compiler version and the digest of the capability table. A mismatch closes the connection and shows the reason.
 
 | Status | Meaning |
@@ -110,7 +108,7 @@ Breakpoints, stepping, a formatter, an editor for state values, a web version an
 ## Done for version one
 
 1. Each token type of the table has a test on a file of the suite.
-2. The editor and `moc check` give equal diagnostics for each file of the suite.
+2. The editor and `moa check` give equal diagnostics for each file of the suite.
 3. A test selects each node kind in the tree and gets the right range.
 4. A test host shows each status of the table.
 5. The extension installs and works without a network.

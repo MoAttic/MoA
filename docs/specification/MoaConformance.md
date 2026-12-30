@@ -1,10 +1,10 @@
-# MoC conformance and roadmap
+# MoA conformance and roadmap
 
-The suite decides what MoC is when a page and a program differ in practice. This page holds its form, the diagnostic codes and the two phases. [LiveScriptLanguage.md](LiveScriptLanguage.md) is the entry page.
+The suite decides what MoA is when a page and a program differ in practice. This page holds its form, the diagnostic codes and the two phases. [LiveScriptLanguage.md](LiveScriptLanguage.md) is the entry page.
 
 ## Form of a case
 
-A case is one `.moc` file and one `.expect.json` file with the same name. Cases stand in a folder for each page of the specification. A case holds no name or asset of a game.
+A case is one `.moa` file and one `.expect.json` file with the same name. Cases stand in a folder for each page of the specification. A case holds no name or asset of a game.
 
 | Kind | Proves |
 | --- | --- |
@@ -18,7 +18,7 @@ A `Run` case for the elevator of the entry page:
 
 ```json
 {
-  "schema": "moc.case/1",
+  "schema": "moa.case/1",
   "kind": "Run",
   "entity": "Elevator",
   "queries": { "engine::entity::is_player": true },
@@ -53,38 +53,38 @@ A `Run` case for the elevator of the entry page:
 
 ## Diagnostic codes
 
-A code never changes its meaning and is never used again. Code families: 1 tokens, 2 syntax, 3 meaning, 4 capabilities, 5 reload, 6 faults. The family 5 stands in [MocHotReload.md](MocHotReload.md).
+A code never changes its meaning and is never used again. Code families: 1 tokens, 2 syntax, 3 meaning, 4 capabilities, 5 reload, 6 faults. The family 5 stands in [MoaHotReload.md](MoaHotReload.md).
 
 | Code | Condition |
 | --- | --- |
-| `MOC1001` | A character that starts no token |
-| `MOC1002` | A string or comment without its end |
-| `MOC1003` | A malformed number |
-| `MOC2001` | A token the grammar does not allow here |
-| `MOC2002` | `else` on its own line |
-| `MOC2003` | A chained comparison |
-| `MOC3001` | A type that does not match |
-| `MOC3002` | A constant outside its type |
-| `MOC3003` | A path without a `return` |
-| `MOC3004` | Recursion |
-| `MOC3005` | A dropped result |
-| `MOC3006` | A `match` with a missing or repeated value |
-| `MOC3007` | An unknown name |
-| `MOC3008` | A name that hides another |
-| `MOC3009` | A write to a value that cannot change |
-| `MOC3010` | A state block that is second, not first or holds a `str` |
-| `MOC3011` | A constant index outside the array |
-| `MOC3012` | A constant expression that is not constant |
-| `MOC3013` | A `migrate` block that calls a host function |
-| `MOC4001` | A module, function or event the table does not have |
-| `MOC4002` | A module the package does not request |
-| `MOC4003` | A version the host does not offer |
-| `MOC4004` | A handler with other parameter types than its event |
-| `MOC6001` | Fuel spent |
-| `MOC6002` | An index outside the array |
-| `MOC6003` | A division by zero or past the range |
-| `MOC6004` | Too many commands |
-| `MOC6005` | A dead handle or a failed host function |
+| `MOA1001` | A character that starts no token |
+| `MOA1002` | A string or comment without its end |
+| `MOA1003` | A malformed number |
+| `MOA2001` | A token the grammar does not allow here |
+| `MOA2002` | `else` on its own line |
+| `MOA2003` | A chained comparison |
+| `MOA3001` | A type that does not match |
+| `MOA3002` | A constant outside its type |
+| `MOA3003` | A path without a `return` |
+| `MOA3004` | Recursion |
+| `MOA3005` | A dropped result |
+| `MOA3006` | A `match` with a missing or repeated value |
+| `MOA3007` | An unknown name |
+| `MOA3008` | A name that hides another |
+| `MOA3009` | A write to a value that cannot change |
+| `MOA3010` | A state block that is second, not first or holds a `str` |
+| `MOA3011` | A constant index outside the array |
+| `MOA3012` | A constant expression that is not constant |
+| `MOA3013` | A `migrate` block that calls a host function |
+| `MOA4001` | A module, function or event the table does not have |
+| `MOA4002` | A module the package does not request |
+| `MOA4003` | A version the host does not offer |
+| `MOA4004` | A handler with other parameter types than its event |
+| `MOA6001` | Fuel spent |
+| `MOA6002` | An index outside the array |
+| `MOA6003` | A division by zero or past the range |
+| `MOA6004` | Too many commands |
+| `MOA6005` | A dead handle or a failed host function |
 
 ## Phase one: core language
 
@@ -98,7 +98,7 @@ Each step ends when its proof is green in CI.
 | 4 | Wasm emitter, verifier, fuel | `Run` and `Fault` cases on Wasmtime |
 | 5 | Reload and migration | `Reload` cases |
 | 6 | Release backends | All `Run` and `Fault` cases with equal bits on x86-64 and arm64 |
-| 7 | Extension version one | The list at the end of [MocEditor.md](MocEditor.md) |
+| 7 | Extension version one | The list at the end of [MoaEditor.md](MoaEditor.md) |
 | 8 | The elevator in a sample host | A recording of an edit that takes effect while the lift moves |
 
 Phase one is done when all steps are green and the bench has published reload time and speed of our own scripts.
@@ -124,12 +124,12 @@ rule DocsStayShort(file: DocFile) {
 - `rule`, `when`, `require` and `message` act as keywords inside the new declaration only, so each phase one file stays valid.
 - Text fields need string comparison, which phase one does not have. Phase two specifies it first.
 
-Phase two needs its own signed-off design before its grammar enters [MocGrammar.md](MocGrammar.md).
+Phase two needs its own signed-off design before its grammar enters [MoaGrammar.md](MoaGrammar.md).
 
 ## Open points
 
 - The language the frontend is written in.
 - The publisher id of the extension.
-- Sharing source between `.moc` files. Phase one compiles each file alone.
+- Sharing source between `.moa` files. Phase one compiles each file alone.
 - Player made scripts in a released game. They need a sandboxed tier on the player's machine, and native artifacts from players stay refused.
 - Reload in a networked match. Phase one refuses it.

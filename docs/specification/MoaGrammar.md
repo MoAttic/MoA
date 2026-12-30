@@ -1,10 +1,10 @@
-# MoC grammar
+# MoA grammar
 
-This page defines every valid token and construct of phase one. [LiveScriptLanguage.md](LiveScriptLanguage.md) is the entry page. Meaning stands in [MocSemantics.md](MocSemantics.md).
+This page defines every valid token and construct of phase one. [LiveScriptLanguage.md](LiveScriptLanguage.md) is the entry page. Meaning stands in [MoaSemantics.md](MoaSemantics.md).
 
 ## Source text
 
-- A source file is UTF-8 without a byte order mark and ends in `.moc`. A line ends with LF or CR LF.
+- A source file is UTF-8 without a byte order mark and ends in `.moa`. A line ends with LF or CR LF.
 - Outside comments and strings only ASCII is valid.
 - `//` starts a comment to the end of the line. `/*` starts a comment to the next `*/`. Block comments do not nest.
 - A block comment that spans lines counts as one line end.

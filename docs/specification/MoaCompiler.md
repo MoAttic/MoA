@@ -1,6 +1,6 @@
-# MoC compiler
+# MoA compiler
 
-One frontend turns a `.moc` file into one WebAssembly module. Two tiers run that same module. [LiveScriptLanguage.md](LiveScriptLanguage.md) is the entry page.
+One frontend turns a `.moa` file into one WebAssembly module. Two tiers run that same module. [LiveScriptLanguage.md](LiveScriptLanguage.md) is the entry page.
 
 ## Pipeline
 
@@ -21,16 +21,16 @@ A module uses the WebAssembly 2.0 core without SIMD, reference types, tables, `m
 | --- | --- |
 | Imports | Functions of the capability table alone, such as `engine::sound@1` `play` |
 | Memory | One, exported as `memory`, with its minimum equal to its maximum |
-| `moc.fuel` | Exported mutable `i64`. The host sets it before each call |
-| `moc.fault` | Exported mutable `i32`. Holds the fault number when the module traps |
+| `moa.fuel` | Exported mutable `i64`. The host sets it before each call |
+| `moa.fault` | Exported mutable `i32`. Holds the fault number when the module traps |
 | Handlers | Exported as `Elevator.on_touch`. The first parameter is the entity |
 | Migrations | Exported as `Elevator.migrate_0`, counted in source order |
-| `moc.layout` | Custom section. Entities, state fields, types, offsets, enum variants |
-| `moc.imports` | Custom section. Each import with its version, signature and cost |
-| `moc.lines` | Custom section. Code offsets to source lines |
+| `moa.layout` | Custom section. Entities, state fields, types, offsets, enum variants |
+| `moa.imports` | Custom section. Each import with its version, signature and cost |
+| `moa.lines` | Custom section. Code offsets to source lines |
 
 - `Entity` is an `i64`. `bool` and integers up to 32 bits are an `i32`. A `str` argument is an address and a byte count. A struct argument is the address of a copy. A struct result goes to an address that the module passes last.
-- The compiler emits its own index and division checks. They set `moc.fault` and run `unreachable`, so both tiers report the same code.
+- The compiler emits its own index and division checks. They set `moa.fault` and run `unreachable`, so both tiers report the same code.
 
 ## What a handler becomes
 
@@ -42,8 +42,8 @@ This is the `touch` handler of the elevator with a cost of 4 for each host funct
   (import "engine::entity@1" "move_z" (func $move_z (param i64 f32 f32)))
   (import "engine::sound@1" "play" (func $play (param i64 i32 i32)))
   (memory (export "memory") 1 1)
-  (global $fuel (export "moc.fuel") (mut i64) (i64.const 0))
-  (global $fault (export "moc.fault") (mut i32) (i32.const 0))
+  (global $fuel (export "moa.fuel") (mut i64) (i64.const 0))
+  (global $fault (export "moa.fault") (mut i32) (i32.const 0))
   (data (i32.const 2048) "lift_move")
   (func $burn (param $cost i64)
     (global.set $fuel (i64.sub (global.get $fuel) (local.get $cost)))
@@ -67,7 +67,7 @@ This is the `touch` handler of the elevator with a cost of 4 for each host funct
 ## Dev tier
 
 - Wasmtime compiles the module with Cranelift inside the running host.
-- Compiling runs on a worker thread. The simulation thread does the swap alone, see [MocHotReload.md](MocHotReload.md).
+- Compiling runs on a worker thread. The simulation thread does the swap alone, see [MoaHotReload.md](MoaHotReload.md).
 - `consume_fuel` and `epoch_interruption` of Wasmtime stay off. The module counts its own fuel, and an epoch is wall time, which is not deterministic.
 - The goal is under 10 ms from the received module to a module that is ready to swap, for a script of 1000 lines. The bench of the suite measures it.
 
@@ -98,18 +98,18 @@ Wasmtime can count fuel, and WAMR counts instructions in its interpreters only, 
 
 ## Speed
 
-The design page quotes published numbers for 2026: Cranelift code runs at 70 to 85 percent of native C and compiles about ten times faster than LLVM. These are not measurements of MoC. A public page MUST NOT state a speed of MoC before the bench has measured it.
+The design page quotes published numbers for 2026: Cranelift code runs at 70 to 85 percent of native C and compiles about ten times faster than LLVM. These are not measurements of MoA. A public page MUST NOT state a speed of MoA before the bench has measured it.
 
 ## Command line
 
 | Command | Result |
 | --- | --- |
-| `moc check <file>` | Diagnostics as text or JSON |
-| `moc build <package>` | One verified `.wasm` for each source file |
-| `moc release <package> --target <name>` | Native artifacts of the named target |
-| `moc watch <package>` | Compiles on save and sends to the running host |
-| `moc lsp` | The language server on standard input and output |
-| `moc test <suite>` | Runs conformance cases |
+| `moa check <file>` | Diagnostics as text or JSON |
+| `moa build <package>` | One verified `.wasm` for each source file |
+| `moa release <package> --target <name>` | Native artifacts of the named target |
+| `moa watch <package>` | Compiles on save and sends to the running host |
+| `moa lsp` | The language server on standard input and output |
+| `moa test <suite>` | Runs conformance cases |
 
 Exit status 0 means no error, 1 a diagnostic and 2 a wrong command line or an unreadable file.
 
