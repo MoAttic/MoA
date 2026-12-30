@@ -1,4 +1,4 @@
-# MoA (Modular Assembly)
+# MoA
 
 MoA is a small, sandboxed language for game behavior. A saved `.moa` file changes a running game at the next tick. The same file compiles to native code for a release.
 
@@ -16,7 +16,7 @@ Status: designed and signed off, core not built. No compiler or runtime exists. 
 
 ## Signed-off decisions
 
-1. Mo stands for Modular, in MoTech (Modular Tech) and MoA (Modular Assembly).
+1. Mo stands for Modular, as in MoTech (Modular Tech).
 2. The package is MoA, with the series token `moa` and the file extension `.moa`. It is the fourth standalone public framework package.
 3. Every compile goes through a WebAssembly core. Wasmtime with Cranelift runs it in live development. LLVM or WAMR AOT builds it for release.
 4. Version one of the Visual Studio Code extension uses one shared compiler LSP with semantic colors, live diagnostics, an interactive AST inspector and live reload status.

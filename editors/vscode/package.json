@@ -1,6 +1,6 @@
 {
   "name": "moa",
-  "displayName": "MoA (Modular Assembly)",
+  "displayName": "MoA",
   "description": "Colors and editing rules for .moa files, and checks for MoA package files.",
   "version": "0.1.0",
   "private": true,
