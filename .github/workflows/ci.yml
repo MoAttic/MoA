@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Lint, build and test
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    container: debian:forky@sha256:d284dd278f6a1c62dccd4ec5f6a3fe6a4f332ffc73a9d9cc402886177026e754
+    timeout-minutes: 15
+    steps:
+      - name: Install the programs of ci/build
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git cmake ninja-build gcc-14 libc6-dev jq clang-23 clang-format-23 clang-tidy-23
+      - uses: actions/checkout@v4
+      - name: Trust the checkout the runner owns
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Lint, build and test
+        run: JOBS=$(nproc) ci/build
