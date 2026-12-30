@@ -1,0 +1,38 @@
+// A teleporter that works while its light group is lit. It does not take an actor straight back.
+use engine::entity
+use engine::light
+use engine::sound
+use play::mechanism
+
+entity Teleporter {
+    state {
+        powered: bool = false
+    }
+
+    on start() {
+        let exit = mechanism::exit(self)
+        self.powered = exit.power_group == 0 || light::level(self, exit.power_group) > 0.0
+    }
+
+    // The level of a group is part of the world, so it is the same under authentic and dynamic light.
+    on light_group(group: u32, level: f32) {
+        let exit = mechanism::exit(self)
+        if exit.power_group != 0 && group == exit.power_group {
+            self.powered = level > 0.0
+        }
+    }
+
+    on touch(actor: Entity) {
+        if !self.powered || !entity::is_player(actor) {
+            return
+        }
+        let exit = mechanism::exit(self)
+        if mechanism::since_warp(actor) < exit.wait_s {
+            return
+        }
+        light::flash(self, "warp_out")
+        sound::play(self, "warp")
+        mechanism::warp(actor, exit.place)
+        light::flash(actor, "warp_in")
+    }
+}

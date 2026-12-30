@@ -1,0 +1,21 @@
+{
+  "schema": "moc.case/1",
+  "kind": "Run",
+  "entity": "Boss",
+  "queries": {
+    "engine::random::percent": 40,
+    "play::boss::full_health": 100.0,
+    "play::boss::phases": 2,
+    "play::boss::phase": {"floor": 0.5, "delay_s": 0.25, "speed": 1.0, "recover_per_s": 0.0, "parts": 4294967295, "attacks": 1, "in_order": false, "wave": 1, "wave_alive": 1, "light_group": 7, "light_level": 1.0},
+    "play::boss::attack": {"action": 4, "percent": 50, "near_m": 0.0, "far_m": 8.0, "seconds": 0.5},
+    "play::boss::has_foe": true,
+    "play::boss::foe_distance": 5.0
+  },
+  "events": [
+    {"event": "tick", "args": [0.25], "state": {"stage": 1, "phase": 0, "health": 100.0, "left_s": 0.25, "wave_left": 1, "wave_alive": 0, "cursor": 0}, "commands": [["play::boss::pace", 1, 1.0], ["engine::sound::play", 1, "boss_phase"], ["engine::light::set_group", 1, 7, 1.0]], "fuel": 43},
+    {"event": "tick", "args": [0.25], "state": {"stage": 2, "phase": 0, "health": 100.0, "left_s": 0.5, "wave_left": 0, "wave_alive": 1, "cursor": 1}, "commands": [["play::boss::summon", 1], ["play::boss::strike", 1, 4], ["engine::light::flash", 1, "boss_attack"]], "fuel": 78},
+    {"event": "hit", "args": [2, 0, 60.0], "state": {"stage": 2, "phase": 0, "health": 100.0, "left_s": 0.5, "wave_left": 0, "wave_alive": 1, "cursor": 1}, "commands": [["engine::sound::play", 1, "boss_shielded"]], "fuel": 15},
+    {"event": "escort_died", "args": [], "state": {"stage": 2, "phase": 0, "health": 100.0, "left_s": 0.5, "wave_left": 0, "wave_alive": 0, "cursor": 1}, "commands": [], "fuel": 28},
+    {"event": "hit", "args": [2, 0, 60.0], "state": {"stage": 1, "phase": 1, "health": 40.0, "left_s": 0.25, "wave_left": 1, "wave_alive": 0, "cursor": 0}, "commands": [["engine::light::flash", 1, "boss_hit"], ["play::boss::pace", 1, 1.0], ["engine::sound::play", 1, "boss_phase"], ["engine::light::set_group", 1, 7, 1.0]], "fuel": 71}
+  ]
+}

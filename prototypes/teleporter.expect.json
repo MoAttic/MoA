@@ -1,0 +1,17 @@
+{
+  "schema": "moc.case/1",
+  "kind": "Run",
+  "entity": "Teleporter",
+  "queries": {
+    "engine::entity::is_player": true,
+    "engine::light::level": 0.0,
+    "play::mechanism::exit": {"place": 2, "wait_s": 1.0, "power_group": 5},
+    "play::mechanism::since_warp": 10.0
+  },
+  "events": [
+    {"event": "start", "args": [], "state": {"powered": false}, "commands": [], "fuel": 12},
+    {"event": "touch", "args": [2], "state": {"powered": false}, "commands": [], "fuel": 3},
+    {"event": "light_group", "args": [5, 1.0], "state": {"powered": true}, "commands": [], "fuel": 9},
+    {"event": "touch", "args": [2], "state": {"powered": true}, "commands": [["engine::light::flash", 1, "warp_out"], ["engine::sound::play", 1, "warp"], ["play::mechanism::warp", 2, 2], ["engine::light::flash", 2, "warp_in"]], "fuel": 41}
+  ]
+}

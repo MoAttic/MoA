@@ -1,0 +1,161 @@
+// A weapon with one or two fire modes. Each mode has its trigger, damage, cadence and ammunition.
+use engine::entity
+use engine::light
+use engine::sound
+use play::weapon
+
+const TRIGGER_AUTO: u8 = 1
+const TRIGGER_SPIN: u8 = 2
+const TRIGGER_CHARGE: u8 = 3
+
+enum Phase: u8 { Ready, Winding, Cooling, Reloading }
+
+entity Weapon {
+    state {
+        phase: Phase = Phase::Ready
+        slot: u32 = 0
+        held: bool = false
+        left_s: f32 = 0.0
+        wound_s: f32 = 0.0
+        loaded: [i32; 2] = [0; 2]
+    }
+
+    fn fill(slot: u32) {
+        let mode = weapon::mode(self, slot)
+        let rounds = min(mode.magazine - self.loaded[slot], weapon::reserve(self, slot))
+        if rounds > 0 {
+            self.loaded[slot] += rounds
+            weapon::spend(self, slot, rounds)
+        }
+    }
+
+    fn begin_reload() {
+        let mode = weapon::mode(self, self.slot)
+        if self.loaded[self.slot] < mode.magazine && weapon::reserve(self, self.slot) > 0 {
+            self.phase = Phase::Reloading
+            self.left_s = mode.reload_s
+            sound::play(self, "weapon_reload")
+        }
+    }
+
+    // left_s keeps the part of a tick by which the last shot came late, so the cadence holds.
+    fn shoot(power: f32) {
+        let mode = weapon::mode(self, self.slot)
+        var stock = self.loaded[self.slot]
+        if mode.magazine == 0 {
+            stock = weapon::reserve(self, self.slot)
+        }
+        self.phase = Phase::Cooling
+        self.left_s += mode.interval_s
+        if mode.cost > 0 && stock < mode.needed {
+            sound::play(self, "weapon_empty")
+            self.begin_reload()
+            return
+        }
+        let spent = min(mode.cost, stock)
+        if mode.magazine > 0 {
+            self.loaded[self.slot] -= spent
+        } else if spent > 0 {
+            weapon::spend(self, self.slot, spent)
+        }
+        weapon::fire(self, self.slot, mode.damage * power, mode.pellets)
+        sound::play(self, "weapon_fire")
+        if mode.flash {
+            light::flash(self, "muzzle")
+        }
+    }
+
+    fn wind() {
+        self.phase = Phase::Winding
+        self.left_s = 0.0
+        sound::play(self, "weapon_windup")
+    }
+
+    // Goes on after a shot or a reload while the control is still held.
+    fn resume() {
+        let mode = weapon::mode(self, self.slot)
+        if self.held && mode.trigger == TRIGGER_AUTO {
+            self.shoot(1.0)
+        } else if self.held && mode.trigger == TRIGGER_SPIN {
+            if self.wound_s >= mode.windup_s {
+                self.shoot(1.0)
+            } else {
+                self.wind()
+            }
+        } else {
+            self.phase = Phase::Ready
+            self.left_s = 0.0
+        }
+    }
+
+    // Only the first mode is loaded here. Both modes can share a pool, and a query does not see
+    // the spend of the same handler.
+    on start() {
+        self.fill(0)
+    }
+
+    on trigger(slot: u32, down: bool) {
+        if !down {
+            if self.held && slot == self.slot {
+                self.held = false
+                if self.phase == Phase::Winding {
+                    let mode = weapon::mode(self, self.slot)
+                    self.phase = Phase::Ready
+                    if mode.trigger == TRIGGER_CHARGE {
+                        self.shoot(self.wound_s / mode.windup_s)
+                    }
+                }
+                self.wound_s = 0.0
+            }
+            return
+        }
+        if self.held || slot >= weapon::modes(self) {
+            return
+        }
+        if self.phase != Phase::Ready {
+            self.held = slot == self.slot
+            return
+        }
+        self.held = true
+        self.slot = slot
+        let mode = weapon::mode(self, slot)
+        if mode.windup_s > 0.0 {
+            self.wind()
+        } else {
+            self.shoot(1.0)
+        }
+    }
+
+    on reload() {
+        if self.phase == Phase::Ready {
+            self.begin_reload()
+        }
+    }
+
+    on tick(dt: f32) {
+        match self.phase {
+            Phase::Ready {}
+            Phase::Winding {
+                let mode = weapon::mode(self, self.slot)
+                self.wound_s = min(self.wound_s + dt, mode.windup_s)
+                if mode.trigger == TRIGGER_SPIN && self.wound_s >= mode.windup_s {
+                    self.shoot(1.0)
+                }
+            }
+            Phase::Cooling {
+                self.left_s -= dt
+                if self.left_s <= 0.0 {
+                    self.resume()
+                }
+            }
+            Phase::Reloading {
+                self.left_s -= dt
+                if self.left_s <= 0.0 {
+                    self.fill(self.slot)
+                    self.left_s = 0.0
+                    self.resume()
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,78 @@
+# MoC prototypes
+
+Six behaviors test the specification before a compiler exists. They stand in `prototypes/` as one package, and [weapon.moc](../prototypes/weapon.moc) is the largest. The entry page of the specification is [LiveScriptLanguage.md](specification/LiveScriptLanguage.md).
+
+## Files
+
+- `moc.json` and `capabilities.json`: the package manifest and the host table the scripts are written against.
+- `weapon.moc`: two fire modes, four triggers, magazine, reload and a shared or separate pool.
+- `pickup.moc`: collect up to what the player can hold, then come back or stay away.
+- `boss.moc`: phases by health or by a wave of escorts, weak parts, and attacks by chance, reach or order.
+- `trigger.moc`, `lift.moc` and `teleporter.moc`: a zone with signal, damage and light, a moving platform, and a powered pad.
+- `<name>.expect.json`: one `Run` case for each script, in the form of [MocConformance.md](specification/MocConformance.md).
+
+## Standing of the results
+
+- No MoC compiler ran these files. A throwaway interpreter, written from the pages, read, type checked and ran them. It is not in this repository, since MoC has one frontend.
+- The fuel in the cases follows the table of [MocSandbox.md](specification/MocSandbox.md). It gives the 17 of the elevator case. The open readings below can change other counts.
+
+## Values
+
+- A script holds no tuning value. The host answers a query with one struct for each weapon mode, item, phase, attack or mechanism.
+- Lengths are metres, times are seconds and angles are radians. The host converts source units before a script sees them: metres are source units times the world scale of the source.
+- A pack states its values in the same units, so one script serves each game.
+
+## Light
+
+- `light::flash` names a cue. The host has an authentic form and a dynamic form of each cue.
+- `light::set_group` sets the level of a group of live lights. Group 0 is static light and is refused.
+- `light_group` tells a script that a group changed. The level is a value of the world and is kept under each way to show light, also when the source has no live light.
+- No query tells a script how light is shown. That is a choice of one player, and state that read it would differ between two machines.
+
+## What the pages carried
+
+| Page | Used by the prototypes |
+| --- | --- |
+| LiveScriptLanguage | Host owned state, silent defaults refused |
+| MocGrammar | Line ends, `match`, `for`, named module paths, operator order |
+| MocSemantics | Enums, arrays, entity functions, early `return`, rounding of `f32` |
+| MocCompiler | Struct results of host functions. Nothing compiled |
+| MocSandbox | Table, manifest, queries, commands, fuel |
+| MocHotReload | Read only. No script has a second version yet |
+| MocEditor | Read only. The `doc` texts are written for its hover |
+| MocConformance | The `Run` form and the codes |
+
+## Friction
+
+Each point names the page, what happened and a proposal. No page is changed here.
+
+### Blocks a common behavior
+
+1. **Entity state (MocSemantics).** Each state field needs a constant initializer, and no constant makes an `Entity`. A script therefore cannot remember a target, a rider or the last actor. The boss and the teleporter ask the host each time. Proposal: a constant `Entity::none`.
+2. **Instance values (MocSandbox).** The pages do not say how an instance gets its own values. An initializer is equal for all. The prototypes use a query with a struct. Proposal: state this as the way.
+3. **Start of an entity (MocSandbox).** No page names an event for a new entity or says if it comes again after a reload or a load. The prototypes declare `start` in the host table. Proposal: specify it, and never send it after a swap.
+4. **Module structs (MocGrammar).** `Type` takes one `Ident`, so `weapon::Mode` cannot be written. A script can hold such a value in a `let` without a type, but cannot pass it to its own function. The weapon asks for its mode again in each function. Proposal: `Type = Path`.
+5. **Randomness (MocSandbox).** A query must give one result for one world, so two rolls in one handler are equal. The boss passes a salt. Proposal: show this form on the page.
+6. **Stale queries (MocSandbox).** A query does not see a command of the same handler. A weapon that loads two modes from one pool in one handler spends the rounds twice. The weapon loads one mode at `start`. The rule stands, and a warning with an example would help.
+
+### Leaves a reading open
+
+7. **Struct entries (MocSandbox).** The table shows `"structs": []` only. The keys of a struct are a guess here: `name`, `fields` and `doc`.
+8. **Enums in the table (MocSandbox).** A module cannot share an enum. The trigger kind is a bare `u8` with constants in the script.
+9. **Constants in `match` (MocSemantics).** A pattern can be a path, and no page says if the path can be a `const`. The weapon uses `if`.
+10. **Literals beside an operator (MocSemantics).** A literal takes the type its place asks for. The page does not say that the other side of `<` or the other bound of `for` asks. The interpreter reads it so.
+11. **Fuel (MocSandbox).** Three readings are open: if `else if` is a statement of its own, if binding a struct result is a copy, and what a `match` arm costs. The interpreter charges 1, 1 and 0.
+12. **Fixed waits (MocSemantics).** `timer = wait` in a handler rounds each wait up to a whole tick. A zone with a wait of 0.25 s hurt 45 times in 12 s in place of 48. Adding the wait to what is left holds the rate. Proposal: the examples show `+=`.
+
+### Conformance form
+
+13. **Queries of a case.** A query has one answer for each case. An answer by argument or by event cannot be written, so no case can show a second phase with other values or a pool that runs dry.
+14. **One entity for each case.** A case has the name of its file, so a file has one case and one tested entity. The mechanisms are three files for this reason.
+15. **State and values.** The elevator case lists two of its six fields. No text says if a missing field is unchecked. The form of an enum, a struct and an array in JSON is not given. The cases here list every field, write an enum as its number and a struct as an object.
+16. **Public or private.** Step 1 of phase one asks for "these pages as public pages", and decision 2 of the entry page says "standalone public framework package". This repository is private. Step 1 cannot end as written. Proposal: "Repository, these pages, the case format", with publishing as a step of its own.
+
+## Not covered
+
+- `migrate` blocks and reload, both release backends and two sizes of limits.
+- Damage pools that break off a part, windows in which a boss takes no damage, and a lift that is blocked.
+- Aim, flight, splash and hits. The host owns them.

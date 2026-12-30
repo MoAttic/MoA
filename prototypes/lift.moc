@@ -1,0 +1,69 @@
+// A lift that leaves on a touch or a signal, waits at its far end and comes back.
+use engine::entity
+use engine::sound
+use play::mechanism
+
+enum Phase: u8 { Home, Leaving, Going, Waiting, Returning }
+
+entity Lift {
+    state {
+        phase: Phase = Phase::Home
+        left_s: f32 = 0.0
+    }
+
+    fn call() {
+        if self.phase == Phase::Home {
+            let path = mechanism::path(self)
+            self.phase = Phase::Leaving
+            self.left_s = path.go_delay_s
+        }
+    }
+
+    on touch(actor: Entity) {
+        if entity::is_player(actor) {
+            self.call()
+        }
+    }
+
+    on signalled(actor: Entity) {
+        self.call()
+    }
+
+    on tick(dt: f32) {
+        match self.phase {
+            Phase::Home {}
+            Phase::Leaving {
+                self.left_s -= dt
+                if self.left_s <= 0.0 {
+                    let path = mechanism::path(self)
+                    self.phase = Phase::Going
+                    entity::travel(self, path.rise_m, path.run_m, path.heading_rad, path.move_s)
+                    sound::play(self, "lift_move")
+                }
+            }
+            Phase::Going {
+                if entity::at_goal(self) {
+                    let path = mechanism::path(self)
+                    self.phase = Phase::Waiting
+                    self.left_s = path.return_delay_s
+                    sound::play(self, "lift_stop")
+                }
+            }
+            Phase::Waiting {
+                self.left_s -= dt
+                if self.left_s <= 0.0 {
+                    let path = mechanism::path(self)
+                    self.phase = Phase::Returning
+                    entity::travel(self, 0.0, 0.0, 0.0, path.move_s)
+                    sound::play(self, "lift_move")
+                }
+            }
+            Phase::Returning {
+                if entity::at_goal(self) {
+                    self.phase = Phase::Home
+                    sound::play(self, "lift_stop")
+                }
+            }
+        }
+    }
+}

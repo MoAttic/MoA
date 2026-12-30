@@ -1,0 +1,199 @@
+{
+  "schema": "moc.capabilities/1",
+  "modules": [
+    {
+      "name": "engine::entity",
+      "version": 1,
+      "structs": [],
+      "functions": [
+        { "name": "is_player", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "bool",
+          "doc": "True when a person controls the target." },
+        { "name": "at_goal", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "bool",
+          "doc": "True when the last travel of the target has ended." },
+        { "name": "travel", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["rise_m", "f32"], ["run_m", "f32"], ["heading_rad", "f32"], ["seconds", "f32"]],
+          "returns": null,
+          "doc": "Moves the target to an offset from its placed position in a time." },
+        { "name": "show", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["shown", "bool"]], "returns": null,
+          "doc": "Shows or hides the target. A hidden target gets no touch." },
+        { "name": "hurt", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["damage", "f32"]], "returns": null,
+          "doc": "Takes health points from the target." }
+      ],
+      "events": [
+        { "name": "start", "params": [], "doc": "The host attached the behavior. Comes before every other event." },
+        { "name": "tick", "params": [["dt", "f32"]], "doc": "One fixed simulation step in seconds." },
+        { "name": "touch", "params": [["actor", "Entity"]], "doc": "Something touches the entity in this tick." }
+      ]
+    },
+    {
+      "name": "engine::light",
+      "version": 1,
+      "structs": [],
+      "functions": [
+        { "name": "level", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["group", "u32"]], "returns": "f32",
+          "doc": "The level of a light group of the world, alike under authentic and dynamic light." },
+        { "name": "flash", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["cue", "str"]], "returns": null,
+          "doc": "Plays a light cue at the target. The host has an authentic and a dynamic form of each cue." },
+        { "name": "set_group", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["group", "u32"], ["level", "f32"]], "returns": null,
+          "doc": "Sets the level of a live light group of the world. Group 0 is static and is refused." }
+      ],
+      "events": [
+        { "name": "light_group", "params": [["group", "u32"], ["level", "f32"]],
+          "doc": "A light group of the world has a new level. Comes alike under authentic and dynamic light." }
+      ]
+    },
+    {
+      "name": "engine::random",
+      "version": 1,
+      "structs": [],
+      "functions": [
+        { "name": "percent", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["salt", "u32"]], "returns": "u32",
+          "doc": "0 to 99, fixed by the seed, the tick, the target and the salt." }
+      ],
+      "events": []
+    },
+    {
+      "name": "engine::sound",
+      "version": 1,
+      "structs": [],
+      "functions": [
+        { "name": "play", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["cue", "str"]], "returns": null,
+          "doc": "Plays a sound cue at the target." }
+      ],
+      "events": []
+    },
+    {
+      "name": "play::weapon",
+      "version": 1,
+      "structs": [
+        { "name": "Mode",
+          "fields": [["trigger", "u8"], ["flash", "bool"], ["damage", "f32"], ["interval_s", "f32"], ["windup_s", "f32"],
+                     ["reload_s", "f32"], ["pellets", "i32"], ["cost", "i32"], ["needed", "i32"], ["magazine", "i32"]],
+          "doc": "One fire mode. trigger is 0 single, 1 auto, 2 spin and 3 charge. A shot takes cost rounds and starts with needed." }
+      ],
+      "functions": [
+        { "name": "modes", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "u32",
+          "doc": "The fire modes of the weapon, 1 or 2." },
+        { "name": "mode", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["slot", "u32"]], "returns": "Mode",
+          "doc": "The normalized values of a fire mode." },
+        { "name": "reserve", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["slot", "u32"]], "returns": "i32",
+          "doc": "The rounds in the pool that the mode draws from. Loaded rounds do not count." },
+        { "name": "spend", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["slot", "u32"], ["rounds", "i32"]], "returns": null,
+          "doc": "Takes rounds from the pool of the mode." },
+        { "name": "fire", "kind": "Command", "cost": 8, "accepts_dead": false,
+          "params": [["target", "Entity"], ["slot", "u32"], ["damage", "f32"], ["pellets", "i32"]], "returns": null,
+          "doc": "Fires pellets that do this damage each. The host owns aim, flight, splash and hits." }
+      ],
+      "events": [
+        { "name": "trigger", "params": [["slot", "u32"], ["down", "bool"]], "doc": "The holder pressed or released a fire control." },
+        { "name": "reload", "params": [], "doc": "The holder asked for a reload." }
+      ]
+    },
+    {
+      "name": "play::item",
+      "version": 1,
+      "structs": [
+        { "name": "Grant",
+          "fields": [["pool", "u32"], ["amount", "i32"], ["respawn_s", "f32"], ["light_group", "u32"]],
+          "doc": "What the item gives. respawn_s is 0 for an item that comes once and light_group is 0 for no glow." }
+      ],
+      "functions": [
+        { "name": "grant", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "Grant",
+          "doc": "The normalized values of the item." },
+        { "name": "room", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["actor", "Entity"], ["pool", "u32"]], "returns": "i32",
+          "doc": "How much more of a pool the actor can hold." },
+        { "name": "give", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["actor", "Entity"], ["pool", "u32"], ["amount", "i32"]], "returns": null,
+          "doc": "Adds to a pool of the actor." }
+      ],
+      "events": []
+    },
+    {
+      "name": "play::boss",
+      "version": 1,
+      "structs": [
+        { "name": "Phase",
+          "fields": [["floor", "f32"], ["delay_s", "f32"], ["speed", "f32"], ["recover_per_s", "f32"], ["parts", "u32"], ["attacks", "u32"],
+                     ["in_order", "bool"], ["wave", "u32"], ["wave_alive", "u32"], ["light_group", "u32"], ["light_level", "f32"]],
+          "doc": "One phase. floor is the share of full health that ends it. Bit n of parts lets part n take damage. wave escorts shield the boss." },
+        { "name": "Attack",
+          "fields": [["action", "u32"], ["percent", "u32"], ["near_m", "f32"], ["far_m", "f32"], ["seconds", "f32"]],
+          "doc": "One attack with its chance and the distances it works at." }
+      ],
+      "functions": [
+        { "name": "full_health", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "f32", "doc": "Health points at the start." },
+        { "name": "phases", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "u32", "doc": "The number of phases, from 1." },
+        { "name": "phase", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["index", "u32"]], "returns": "Phase", "doc": "The normalized values of a phase." },
+        { "name": "attack", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["phase", "u32"], ["index", "u32"]], "returns": "Attack",
+          "doc": "An attack of a phase, in the order the boss tries them." },
+        { "name": "has_foe", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "bool", "doc": "True when the boss knows a living foe." },
+        { "name": "foe_distance", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "f32", "doc": "Metres to the foe, or a value past every range without one." },
+        { "name": "pace", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["speed", "f32"]], "returns": null, "doc": "Scales the speed of moves and clips." },
+        { "name": "strike", "kind": "Command", "cost": 8, "accepts_dead": false,
+          "params": [["target", "Entity"], ["action", "u32"]], "returns": null, "doc": "Starts an attack at the foe." },
+        { "name": "summon", "kind": "Command", "cost": 8, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": null, "doc": "Places one escort of the phase." },
+        { "name": "die", "kind": "Command", "cost": 8, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": null, "doc": "Starts the death of the boss." }
+      ],
+      "events": [
+        { "name": "hit", "params": [["source", "Entity"], ["part", "u32"], ["damage", "f32"]], "doc": "A shot or blast reached a part." },
+        { "name": "escort_died", "params": [], "doc": "An escort of the boss died." }
+      ]
+    },
+    {
+      "name": "play::mechanism",
+      "version": 1,
+      "structs": [
+        { "name": "Zone",
+          "fields": [["wait_s", "f32"], ["damage", "f32"], ["once", "bool"], ["light_group", "u32"], ["light_level", "f32"]],
+          "doc": "A trigger zone. wait_s is the time to its next use." },
+        { "name": "Path",
+          "fields": [["rise_m", "f32"], ["run_m", "f32"], ["heading_rad", "f32"], ["move_s", "f32"], ["go_delay_s", "f32"], ["return_delay_s", "f32"]],
+          "doc": "The way of a lift from its placed position and back." },
+        { "name": "Exit",
+          "fields": [["place", "u32"], ["wait_s", "f32"], ["power_group", "u32"]],
+          "doc": "Where a teleporter leads. power_group is the light group that powers it, or 0 for always." }
+      ],
+      "functions": [
+        { "name": "zone", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "Zone", "doc": "The normalized values of a trigger zone." },
+        { "name": "path", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "Path", "doc": "The normalized values of a lift." },
+        { "name": "exit", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "Exit", "doc": "The normalized values of a teleporter." },
+        { "name": "since_warp", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["actor", "Entity"]], "returns": "f32", "doc": "Seconds since the actor last teleported, large when it never did." },
+        { "name": "signal", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["actor", "Entity"]], "returns": null, "doc": "Sends signalled to everything the target is linked to." },
+        { "name": "warp", "kind": "Command", "cost": 8, "accepts_dead": false,
+          "params": [["actor", "Entity"], ["place", "u32"]], "returns": null, "doc": "Moves the actor to a place of the world." }
+      ],
+      "events": [
+        { "name": "signalled", "params": [["actor", "Entity"]], "doc": "A linked mechanism sent a signal." }
+      ]
+    }
+  ]
+}

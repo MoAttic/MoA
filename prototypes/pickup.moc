@@ -1,0 +1,59 @@
+// An item that a player collects. It gives no more than the player can hold and comes back later.
+use engine::entity
+use engine::light
+use engine::sound
+use play::item
+
+enum Phase: u8 { Present, Away, Spent }
+
+entity Pickup {
+    state {
+        phase: Phase = Phase::Present
+        left_s: f32 = 0.0
+    }
+
+    fn present(shown: bool) {
+        let grant = item::grant(self)
+        entity::show(self, shown)
+        if grant.light_group != 0 {
+            if shown {
+                light::set_group(self, grant.light_group, 1.0)
+            } else {
+                light::set_group(self, grant.light_group, 0.0)
+            }
+        }
+    }
+
+    on touch(actor: Entity) {
+        if self.phase != Phase::Present || !entity::is_player(actor) {
+            return
+        }
+        let grant = item::grant(self)
+        let taken = min(grant.amount, item::room(actor, grant.pool))
+        if taken <= 0 {
+            return
+        }
+        item::give(actor, grant.pool, taken)
+        sound::play(self, "item_taken")
+        light::flash(self, "item_taken")
+        self.present(false)
+        if grant.respawn_s > 0.0 {
+            self.phase = Phase::Away
+            self.left_s = grant.respawn_s
+        } else {
+            self.phase = Phase::Spent
+        }
+    }
+
+    on tick(dt: f32) {
+        if self.phase == Phase::Away {
+            self.left_s -= dt
+            if self.left_s <= 0.0 {
+                self.phase = Phase::Present
+                sound::play(self, "item_back")
+                light::flash(self, "item_back")
+                self.present(true)
+            }
+        }
+    }
+}

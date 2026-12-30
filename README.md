@@ -2,7 +2,7 @@
 
 MoC is a small, sandboxed language for game behavior. It is designed so that a saved `.moc` file changes a running game at the next tick, and the same file compiles to native code for a release.
 
-Status: designed and signed off, not built. This repository holds the specification. No compiler, runtime or extension exists.
+Status: designed and signed off, not built. This repository holds the specification and prototype scripts. No compiler, runtime or extension exists.
 
 ## Check
 
@@ -11,3 +11,7 @@ Status: designed and signed off, not built. This repository holds the specificat
 ## Specification
 
 Start at [LiveScriptLanguage.md](docs/specification/LiveScriptLanguage.md). It links the grammar, semantics, compiler, sandbox, hot reload, editor and conformance pages.
+
+## Prototypes
+
+`prototypes/` holds six behaviors: weapon, pickup, boss, trigger, lift and teleporter. [MocPrototypes.md](docs/MocPrototypes.md) says how they were checked and where the specification needs work.

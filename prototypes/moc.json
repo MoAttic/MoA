@@ -1,0 +1,16 @@
+{
+  "schema": "moc.package/1",
+  "name": "prototypes",
+  "version": "0.1.0",
+  "requests": [
+    "engine::entity@1",
+    "engine::light@1",
+    "engine::random@1",
+    "engine::sound@1",
+    "play::boss@1",
+    "play::item@1",
+    "play::mechanism@1",
+    "play::weapon@1"
+  ],
+  "release": { "linux-x86_64": "wamr-aot" }
+}

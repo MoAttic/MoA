@@ -1,0 +1,140 @@
+// A boss with phases. Health or a wave of escorts ends a phase, and each phase has its attacks.
+use engine::entity
+use engine::light
+use engine::random
+use engine::sound
+use play::boss
+
+enum Stage: u8 { Asleep, Choosing, Attacking, Dead }
+
+entity Boss {
+    state {
+        stage: Stage = Stage::Asleep
+        phase: u32 = 0
+        health: f32 = 0.0
+        left_s: f32 = 0.0
+        wave_left: u32 = 0
+        wave_alive: u32 = 0
+        cursor: u32 = 0
+    }
+
+    fn enter(index: u32) {
+        let row = boss::phase(self, index)
+        self.phase = index
+        self.stage = Stage::Choosing
+        self.left_s = row.delay_s
+        self.wave_left = row.wave
+        self.wave_alive = 0
+        self.cursor = 0
+        boss::pace(self, row.speed)
+        sound::play(self, "boss_phase")
+        if row.light_group != 0 {
+            light::set_group(self, row.light_group, row.light_level)
+        }
+    }
+
+    // One hit can pass several floors. A phase with escorts is never passed over.
+    fn advance() {
+        if self.wave_left + self.wave_alive > 0 {
+            return
+        }
+        let full = boss::full_health(self)
+        let last = boss::phases(self) - 1
+        var next = self.phase
+        while next < last {
+            let row = boss::phase(self, next)
+            if self.health > full * row.floor || (next != self.phase && row.wave > 0) {
+                break
+            }
+            next += 1
+        }
+        if next != self.phase {
+            self.enter(next)
+        }
+    }
+
+    // The first attack in reach whose chance comes up wins. A phase in order goes on after its last
+    // attack. The index is the salt of the roll, since two equal queries in one handler give one result.
+    fn choose() {
+        let row = boss::phase(self, self.phase)
+        let distance = boss::foe_distance(self)
+        self.left_s = row.delay_s
+        for step in 0..row.attacks {
+            var index = step
+            if row.in_order {
+                index = (self.cursor + step) % row.attacks
+            }
+            let attack = boss::attack(self, self.phase, index)
+            let in_reach = distance >= attack.near_m && distance <= attack.far_m
+            if in_reach && random::percent(self, index) < attack.percent {
+                self.stage = Stage::Attacking
+                self.cursor = index + 1
+                self.left_s = attack.seconds
+                boss::strike(self, attack.action)
+                light::flash(self, "boss_attack")
+                return
+            }
+        }
+    }
+
+    on hit(source: Entity, part: u32, damage: f32) {
+        if self.stage == Stage::Asleep || self.stage == Stage::Dead {
+            return
+        }
+        let row = boss::phase(self, self.phase)
+        if self.wave_left + self.wave_alive > 0 || row.parts >> part & 1 == 0 {
+            sound::play(self, "boss_shielded")
+            return
+        }
+        self.health = max(self.health - damage, 0.0)
+        light::flash(self, "boss_hit")
+        if self.health == 0.0 {
+            self.stage = Stage::Dead
+            boss::die(self)
+            if row.light_group != 0 {
+                light::set_group(self, row.light_group, 0.0)
+            }
+        } else {
+            self.advance()
+        }
+    }
+
+    on escort_died() {
+        if self.wave_alive > 0 && self.stage != Stage::Dead {
+            self.wave_alive -= 1
+            self.advance()
+        }
+    }
+
+    on tick(dt: f32) {
+        if self.stage == Stage::Asleep {
+            if boss::has_foe(self) {
+                self.health = boss::full_health(self)
+                self.enter(0)
+            }
+            return
+        }
+        if self.stage == Stage::Dead {
+            return
+        }
+        let row = boss::phase(self, self.phase)
+        if self.wave_left > 0 && self.wave_alive < row.wave_alive {
+            self.wave_left -= 1
+            self.wave_alive += 1
+            boss::summon(self)
+        }
+        if row.recover_per_s > 0.0 {
+            let full = boss::full_health(self)
+            self.health = min(self.health + full * row.recover_per_s * dt, full)
+        }
+        self.left_s -= dt
+        if self.left_s <= 0.0 {
+            if self.stage == Stage::Attacking {
+                self.stage = Stage::Choosing
+                self.left_s = row.delay_s
+            } else if boss::has_foe(self) {
+                self.choose()
+            }
+        }
+    }
+}
