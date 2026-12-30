@@ -15,6 +15,12 @@
       - name: Trust the checkout the runner owns
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Install the programs of ci/build
-        run: apt-get install -y --no-install-recommends cmake ninja-build gcc-14 libc6-dev jq python3 clang-23 clang-format-23 clang-tidy-23
+        run: apt-get install -y --no-install-recommends cmake ninja-build gcc-14 libc6-dev curl python3 clang-23 clang-format-23 clang-tidy-23
+      # The jq 1.8.2 of forky aborts on tools/package.jq, so the job takes this one by its checksum.
+      - name: Install jq 1.7.1
+        run: |
+          curl -fsSL -o /usr/local/bin/jq https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-amd64
+          echo "5942c9b0934e510ee61eb3e30273f1b3fe2590df93933a93d7c58b81d19c8ff5  /usr/local/bin/jq" | sha256sum -c -
+          chmod 755 /usr/local/bin/jq
       - name: Lint, build and test
         run: JOBS=$(nproc) ci/build

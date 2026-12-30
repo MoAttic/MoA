@@ -1,6 +1,6 @@
 # ci-blocks: generator MoA ci/render@ab61daf79132  assembly ci/Assembly@e160972d85d0
-# ci-blocks: blocks CiHead@7d8a9101301a Hygiene@3772875b2fca Build@c3c63281872b
-# ci-blocks: body sha256 da325fe71e82  edit ci/Assembly or the block, never this file
+# ci-blocks: blocks CiHead@7d8a9101301a Hygiene@3772875b2fca Build@ee37e450e369
+# ci-blocks: body sha256 0023330bf0a1  edit ci/Assembly or the block, never this file
 name: ci
 
 on:
@@ -63,6 +63,12 @@ jobs:
       - name: Trust the checkout the runner owns
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Install the programs of ci/build
-        run: apt-get install -y --no-install-recommends cmake ninja-build gcc-14 libc6-dev jq python3 clang-23 clang-format-23 clang-tidy-23
+        run: apt-get install -y --no-install-recommends cmake ninja-build gcc-14 libc6-dev curl python3 clang-23 clang-format-23 clang-tidy-23
+      # The jq 1.8.2 of forky aborts on tools/package.jq, so the job takes this one by its checksum.
+      - name: Install jq 1.7.1
+        run: |
+          curl -fsSL -o /usr/local/bin/jq https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-amd64
+          echo "5942c9b0934e510ee61eb3e30273f1b3fe2590df93933a93d7c58b81d19c8ff5  /usr/local/bin/jq" | sha256sum -c -
+          chmod 755 /usr/local/bin/jq
       - name: Lint, build and test
         run: JOBS=$(nproc) ci/build
