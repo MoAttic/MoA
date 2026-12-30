@@ -1,3 +1,6 @@
+# ci-blocks: generator MoA ci/render@ab61daf79132  assembly ci/Assembly@e160972d85d0
+# ci-blocks: blocks CiHead@7d8a9101301a Hygiene@3772875b2fca Build@c3c63281872b
+# ci-blocks: body sha256 da325fe71e82  edit ci/Assembly or the block, never this file
 name: ci
 
 on:
@@ -7,7 +10,44 @@ on:
 permissions:
   contents: read
 
+# Every job runs in a pinned Debian container, never on a bare runner image.
 jobs:
+  hygiene:
+    name: Rendered workflow provenance
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    container: debian:trixie@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+    steps:
+      - name: Install git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+      - uses: actions/checkout@v4
+      - name: Trust the checkout the runner owns
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Every rendered workflow carries its header and its body hash
+        run: |
+          set -eu
+          status=0
+          files=$(git ls-files '.github/workflows/*.yml')
+          if [ -z "$files" ]; then
+            echo "no tracked workflow under .github/workflows" >&2
+            exit 1
+          fi
+          for file in $files; do
+            want=$(sed -n '3p' "$file" | sed -n 's/^# ci-blocks: body sha256 \([0-9a-f]\{12\}\)  edit ci\/Assembly or the block, never this file$/\1/p')
+            got=$(tail -n +4 "$file" | sha256sum | cut -c1-12)
+            if [ -z "$want" ]; then
+              echo "$file: no ci-blocks header, render it with sh ci/render" >&2
+              status=1
+            elif [ "$want" != "$got" ]; then
+              echo "$file: body sha256 $got differs from the header $want, edit ci/Assembly or the block and re-render" >&2
+              status=1
+            fi
+          done
+          exit $status
+      - name: Rendering again changes nothing
+        run: sh ci/render --check
   build:
     name: Lint, build and test
     if: github.server_url == 'https://github.com'
@@ -15,12 +55,14 @@ jobs:
     container: debian:forky@sha256:d284dd278f6a1c62dccd4ec5f6a3fe6a4f332ffc73a9d9cc402886177026e754
     timeout-minutes: 15
     steps:
-      - name: Install the programs of ci/build
+      - name: Install git
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git cmake ninja-build gcc-14 libc6-dev jq clang-23 clang-format-23 clang-tidy-23
+          apt-get install -y --no-install-recommends git ca-certificates
       - uses: actions/checkout@v4
       - name: Trust the checkout the runner owns
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Install the programs of ci/build
+        run: apt-get install -y --no-install-recommends cmake ninja-build gcc-14 libc6-dev jq python3 clang-23 clang-format-23 clang-tidy-23
       - name: Lint, build and test
         run: JOBS=$(nproc) ci/build

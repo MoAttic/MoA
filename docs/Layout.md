@@ -12,7 +12,7 @@ Each folder at the top has one purpose. `ci/build` fails when a folder is missin
 | `tests/` | Unit tests of the grammar program and of the check rules | Running in `ci/build` |
 | `tools/` | Programs of the build: lint, grammar, extension build, checks of the examples and the extension | Running in `ci/build` |
 | `docs/` | This page, the notes on the examples, `specification/` and the README pictures in `assets/` | Complete for phase one |
-| `ci/` | The one entry of the build | Running |
+| `ci/` | The one entry of the build, and the blocks that `sh ci/render` makes the GitHub workflow from | Running |
 | `.github/` | The workflow that runs `ci/build` on every push to GitHub | Running |
 
 ## Who may use whom

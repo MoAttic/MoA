@@ -66,7 +66,7 @@ for file in "${files[@]}"; do
     *.md) check_page "$file" ;;
     *.json) check_json "$file" ;;
     *.c | *.h) clang-format-23 --dry-run -Werror "$file" || fail "$file is not in the format of .clang-format" ;;
-    *.sh | ci/*) bash -n "$file" || fail "$file is not Bash" ;;
+    *.sh | ci/build | ci/render) bash -n "$file" || fail "$file is not Bash" ;;
     esac
 done
 

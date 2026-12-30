@@ -1,0 +1,6 @@
+repository MoA
+file .github/workflows/ci.yml
+block CiHead
+  name ci
+block Hygiene
+block Build

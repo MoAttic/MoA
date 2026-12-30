@@ -1,0 +1,19 @@
+# Every package and toolchain pin the CI jobs need, one entry per line: role kind item.
+# kind is apt (a Debian package), llvm (a tool of the pinned LLVM) or toolchain (name=version). Each block of
+# ci/blocks names its roles in a "# requires:" line, and sh ci/render --check compares the packages.
+
+# The first step of every job, before the checkout.
+base apt ca-certificates
+base apt git
+
+# The programs of ci/build.
+build toolchain llvm=23
+build apt cmake
+build apt ninja-build
+build apt gcc-14
+build apt libc6-dev
+build apt jq
+build apt python3 # run-clang-tidy-23 runs on it
+build llvm clang
+build llvm clang-format
+build llvm clang-tidy
