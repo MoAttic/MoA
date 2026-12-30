@@ -3,7 +3,7 @@
   "kind": "Run",
   "entity": "Lift",
   "queries": {
-    "engine::entity::is_player": true,
+    "engine::entity::may_act": true,
     "engine::entity::at_goal": true,
     "play::mechanism::path": {"rise_m": 4.0, "run_m": 0.0, "heading_rad": 0.0, "move_s": 2.0, "go_delay_s": 0.25, "return_delay_s": 0.25}
   },

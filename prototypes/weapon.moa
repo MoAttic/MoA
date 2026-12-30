@@ -1,4 +1,4 @@
-// A weapon with one or two fire modes. Each mode has its trigger, damage, cadence and ammunition.
+// A weapon with several fire modes. Each mode has its mount, trigger, damage, cadence and ammunition.
 use engine::entity
 use engine::light
 use engine::sound
@@ -7,6 +7,8 @@ use play::weapon
 const TRIGGER_AUTO: u8 = 1
 const TRIGGER_SPIN: u8 = 2
 const TRIGGER_CHARGE: u8 = 3
+// Sizes the magazines. A press of a mode past them faults.
+const MODES_MAX: u32 = 8
 
 enum Phase: u8 { Ready, Winding, Cooling, Reloading }
 
@@ -17,7 +19,7 @@ entity Weapon {
         held: bool = false
         left_s: f32 = 0.0
         wound_s: f32 = 0.0
-        loaded: [i32; 2] = [0; 2]
+        loaded: [i32; MODES_MAX] = [0; MODES_MAX]
     }
 
     fn fill(slot: u32) {
@@ -58,7 +60,7 @@ entity Weapon {
         } else if spent > 0 {
             weapon::spend(self, self.slot, spent)
         }
-        weapon::fire(self, self.slot, mode.damage * power, mode.pellets)
+        weapon::fire(self, mode.mount, self.slot, mode.damage * power, mode.pellets)
         sound::play(self, "weapon_fire")
         if mode.flash {
             light::flash(self, "muzzle")
@@ -88,7 +90,7 @@ entity Weapon {
         }
     }
 
-    // Only the first mode is loaded here. Both modes can share a pool, and a query does not see
+    // Only the first mode is loaded here. Modes can share a pool, and a query does not see
     // the spend of the same handler.
     on start() {
         self.fill(0)

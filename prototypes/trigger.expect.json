@@ -3,13 +3,13 @@
   "kind": "Run",
   "entity": "Trigger",
   "queries": {
-    "engine::entity::is_player": true,
+    "engine::entity::may_act": true,
     "play::mechanism::zone": {"wait_s": 0.5, "damage": 5.0, "once": false, "light_group": 5, "light_level": 1.0}
   },
   "events": [
-    {"event": "touch", "args": [2], "state": {"spent": false, "left_s": 0.5}, "commands": [["play::mechanism::signal", 1, 2], ["engine::sound::play", 1, "trigger"], ["engine::entity::hurt", 2, 5.0], ["engine::light::set_group", 1, 5, 1.0]], "fuel": 36},
+    {"event": "touch", "args": [2], "state": {"spent": false, "left_s": 0.5}, "commands": [["play::mechanism::signal", 1, 2], ["engine::sound::play", 1, "trigger"], ["play::damage::hurt", 2, 5.0], ["engine::light::set_group", 1, 5, 1.0]], "fuel": 36},
     {"event": "touch", "args": [2], "state": {"spent": false, "left_s": 0.5}, "commands": [], "fuel": 3},
     {"event": "tick", "args": [0.5], "state": {"spent": false, "left_s": 0.0}, "commands": [], "fuel": 3},
-    {"event": "touch", "args": [2], "state": {"spent": false, "left_s": 0.5}, "commands": [["play::mechanism::signal", 1, 2], ["engine::sound::play", 1, "trigger"], ["engine::entity::hurt", 2, 5.0], ["engine::light::set_group", 1, 5, 1.0]], "fuel": 36}
+    {"event": "touch", "args": [2], "state": {"spent": false, "left_s": 0.5}, "commands": [["play::mechanism::signal", 1, 2], ["engine::sound::play", 1, "trigger"], ["play::damage::hurt", 2, 5.0], ["engine::light::set_group", 1, 5, 1.0]], "fuel": 36}
   ]
 }

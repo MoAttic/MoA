@@ -1,20 +1,22 @@
 # MoA prototypes
 
-Six behaviors test the specification before a compiler exists. They stand in `prototypes/` as one package, and [weapon.moa](../prototypes/weapon.moa) is the largest. The entry page of the specification is [LiveScriptLanguage.md](specification/LiveScriptLanguage.md).
+Eight behaviors test the specification before a compiler exists. They stand in `prototypes/` as one package, and [weapon.moa](../prototypes/weapon.moa) is the largest. The entry page of the specification is [LiveScriptLanguage.md](specification/LiveScriptLanguage.md).
 
 ## Files
 
 - `moa.json` and `moa.capabilities.json`: the package manifest and the host table the scripts are written against.
 - `weapon.moa`: two fire modes, four triggers, magazine, reload and a shared or separate pool.
-- `pickup.moa`: collect up to what the player can hold, then come back or stay away.
+- `pickup.moa`: collect up to what the actor can hold, end a timed power, then come back or stay away.
 - `boss.moa`: phases by health or by a wave of escorts, weak parts, and attacks by chance, reach or order.
 - `trigger.moa`, `lift.moa` and `teleporter.moa`: a zone with signal, damage and light, a moving platform, and a powered pad.
+- `order.moa`: a squad member that holds, follows or moves on an order.
+- `wall.moa`: a wall that breaks under damage and uses no boss module.
 - `<name>.expect.json`: one `Run` case for each script, in the form of [MoaConformance.md](specification/MoaConformance.md).
 
 ## Standing of the results
 
 - No MoA compiler ran these files. A throwaway interpreter, written from the pages, read, type checked and ran them. It is not in this repository, since MoA has one frontend.
-- `ci/build` runs the EBNF of the grammar page over each script and checks each case against the host table. It does not run a script.
+- `ci/build` runs the EBNF of the grammar page over each script and checks each case against the host table. An event of a case must belong to a module its script uses. It does not run a script.
 - The fuel in the cases follows the table of [MoaSandbox.md](specification/MoaSandbox.md). It gives the 17 of the elevator case. The open readings below can change other counts.
 
 ## Values
@@ -22,6 +24,14 @@ Six behaviors test the specification before a compiler exists. They stand in `pr
 - A script holds no tuning value. The host answers a query with one struct for each weapon mode, item, phase, attack or mechanism.
 - Lengths are metres, times are seconds and angles are radians. The host converts source units before a script sees them: metres are source units times the world scale of the source.
 - A pack states its values in the same units, so one script serves each game.
+
+## Who acts and what takes damage
+
+- `entity::may_act` asks the host whether an actor may use or command a thing. A person, a bot and a vehicle pass the same check.
+- `play::damage` holds the event `hit`, the command `hurt` and the query `strength`. A boss and a wall both use it.
+- A mode names its mount and `weapon::fire` takes it, so a hull gun stands beside a turret gun. `MODES_MAX` sizes the magazines.
+- A timed item calls `item::lend` and later `item::end_loan`. It counts the time itself and waits to come back only after the loan ends.
+- The game names its orders. `squad::kind` says whether an order means hold, follow or move.
 
 ## Light
 
@@ -76,11 +86,8 @@ Each point names the page, what happened and a proposal. No page is changed here
 
 The language needs no change for a game without a shooter in it. These points are in the host table and the scripts.
 
-17. **Who may act.** Lift, pickup, trigger and teleporter ask `entity::is_player`, so no tank or helper that a bot drives can use them. Proposal: a query of the host that says if this actor may use this thing.
-18. **Damage.** `hit` is an event of `play::boss` and `hurt` a function of `engine::entity`. A wall that breaks would have to use the boss module. Proposal: `play::damage` holds both.
-19. **Weapon.** One or two modes and no mount. A hull gun beside a turret gun needs a mount number in `fire`.
-20. **Pickup.** `Grant` has no duration, so a power up that ends cannot be written.
-21. **No module yet** for orders to a squad, for what a radar sees or for driving.
+17. **No module yet** for what a radar sees or for driving.
+18. **Lasting references (MoaSemantics).** A squad member cannot keep its leader, so the host keeps who it follows. This is point 1 again.
 
 ## Not covered
 

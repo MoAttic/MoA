@@ -55,6 +55,11 @@ include "package"; def tokens: [{"kind": "Word", "text": "use"}, {"kind": "Ident
 ["the host does not offer m@2"]
 ["the manifest asks for [] and the scripts use [\"m\"]"]
 
+# An event of a module that the script does not use is named.
+include "package"; def tokens: [{"kind": "Ident", "text": "entity"}, {"kind": "Ident", "text": "E"}, {"kind": "Mark", "text": "{"}]; {"schemas": {}, "manifest": {"requests": []}, "table": {"modules": [{"name": "m", "version": 1, "structs": [], "events": [{"name": "hit", "params": []}], "functions": []}]}, "tokens": {"a": tokens}, "cases": {"a": .}} | [package_errors]
+{"entity": "E", "queries": {}, "events": [{"event": "hit", "args": [], "commands": []}]}
+["a: the script does not use the module of hit"]
+
 # A color that no token explains, and a token without its color.
 include "colors"; {"source": "if 1", "facts": {"declarations": [{"word": "on", "next": "Ident"}]}, "colors": {"patterns": [{"name": "keyword.moa", "match": "\\bif\\b"}]}, "tokens": .} | [color_errors | split(":")[0]]
 [{"kind": "Word", "line": 1, "column": 0, "text": "if"}]

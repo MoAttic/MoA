@@ -8,7 +8,7 @@ Each folder at the top has one purpose. `ci/build` fails when a folder is missin
 | `runtime/` | What a host links: sandbox, state tables, hot reload | Boundary only, no code |
 | `editors/` | One folder for each editor. `vscode/` is the Visual Studio Code extension | Colors, editing rules, JSON checks |
 | `schemas/` | JSON Schema files of the formats the parts share | Package, host table, `Run` case |
-| `prototypes/` | The examples: one MoA package of six scripts, each with its expected case | Complete |
+| `prototypes/` | The examples: one MoA package of eight scripts, each with its expected case | Complete |
 | `tests/` | Unit tests of the grammar program and of the check rules | Running in `ci/build` |
 | `tools/` | Programs of the build: lint, grammar, extension build, checks of the examples and the extension | Running in `ci/build` |
 | `docs/` | This page, the notes on the examples, `specification/` and the README pictures in `assets/` | Complete for phase one |

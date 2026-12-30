@@ -3,14 +3,17 @@
   "kind": "Run",
   "entity": "Pickup",
   "queries": {
-    "engine::entity::is_player": true,
-    "play::item::grant": {"pool": 1, "amount": 10, "respawn_s": 0.5, "light_group": 3},
+    "engine::entity::is_player": false,
+    "engine::entity::may_act": true,
+    "play::item::grant": {"pool": 1, "amount": 10, "respawn_s": 0.5, "light_group": 3, "duration_s": 0.5},
     "play::item::room": 6
   },
   "events": [
-    {"event": "touch", "args": [2], "state": {"phase": 1, "left_s": 0.5}, "commands": [["play::item::give", 2, 1, 6], ["engine::sound::play", 1, "item_taken"], ["engine::light::flash", 1, "item_taken"], ["engine::entity::show", 1, false], ["engine::light::set_group", 1, 3, 0.0]], "fuel": 56},
+    {"event": "touch", "args": [2], "state": {"phase": 1, "left_s": 0.5}, "commands": [["engine::sound::play", 1, "item_taken"], ["engine::light::flash", 1, "item_taken"], ["engine::entity::show", 1, false], ["engine::light::set_group", 1, 3, 0.0], ["play::item::lend", 1, 2, 1, 6]], "fuel": 56},
     {"event": "touch", "args": [3], "state": {"phase": 1, "left_s": 0.5}, "commands": [], "fuel": 3},
     {"event": "tick", "args": [0.25], "state": {"phase": 1, "left_s": 0.25}, "commands": [], "fuel": 4},
-    {"event": "tick", "args": [0.25], "state": {"phase": 0, "left_s": 0.0}, "commands": [["engine::sound::play", 1, "item_back"], ["engine::light::flash", 1, "item_back"], ["engine::entity::show", 1, true], ["engine::light::set_group", 1, 3, 1.0]], "fuel": 35}
+    {"event": "tick", "args": [0.25], "state": {"phase": 2, "left_s": 0.5}, "commands": [["play::item::end_loan", 1], ["engine::sound::play", 1, "item_ended"]], "fuel": 25},
+    {"event": "tick", "args": [0.25], "state": {"phase": 2, "left_s": 0.25}, "commands": [], "fuel": 5},
+    {"event": "tick", "args": [0.25], "state": {"phase": 0, "left_s": 0.0}, "commands": [["engine::sound::play", 1, "item_back"], ["engine::light::flash", 1, "item_back"], ["engine::entity::show", 1, true], ["engine::light::set_group", 1, 3, 1.0]], "fuel": 36}
   ]
 }

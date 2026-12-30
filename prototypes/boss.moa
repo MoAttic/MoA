@@ -4,6 +4,7 @@ use engine::light
 use engine::random
 use engine::sound
 use play::boss
+use play::damage
 
 enum Stage: u8 { Asleep, Choosing, Attacking, Dead }
 
@@ -77,7 +78,7 @@ entity Boss {
         }
     }
 
-    on hit(source: Entity, part: u32, damage: f32) {
+    on hit(source: Entity, part: u32, amount: f32) {
         if self.stage == Stage::Asleep || self.stage == Stage::Dead {
             return
         }
@@ -86,7 +87,7 @@ entity Boss {
             sound::play(self, "boss_shielded")
             return
         }
-        self.health = max(self.health - damage, 0.0)
+        self.health = max(self.health - amount, 0.0)
         light::flash(self, "boss_hit")
         if self.health == 0.0 {
             self.stage = Stage::Dead

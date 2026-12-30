@@ -26,7 +26,7 @@ Status: designed and signed off, core not built. This repository holds the speci
 - `runtime/`: sandbox and hot reload for a host. [Boundary only](runtime/README.md).
 - `editors/vscode/`: the [Visual Studio Code extension](editors/vscode/README.md).
 - `schemas/`: JSON schemas of the shared formats.
-- `prototypes/`: weapon, pickup, boss, trigger, lift and teleporter. [MoaPrototypes.md](docs/MoaPrototypes.md) says how they were checked and where the specification needs work.
+- `prototypes/`: weapon, pickup, boss, trigger, lift, teleporter, squad order and breakable wall. [MoaPrototypes.md](docs/MoaPrototypes.md) says how they were checked and where the specification needs work.
 - `docs/`, `tests/`, `tools/` and `ci/`: pages, tests and the build.
 
 [Layout.md](docs/Layout.md) gives the purpose of each folder and which part may use which.

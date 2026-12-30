@@ -1,10 +1,11 @@
-// An item that a player collects. It gives no more than the player can hold and comes back later.
+// An item that a permitted actor collects. It gives no more than the actor can hold. A timed item
+// lends its power, takes it back when the time ends and only then starts its wait to come back.
 use engine::entity
 use engine::light
 use engine::sound
 use play::item
 
-enum Phase: u8 { Present, Away, Spent }
+enum Phase: u8 { Present, Lent, Away, Spent }
 
 entity Pickup {
     state {
@@ -24,8 +25,19 @@ entity Pickup {
         }
     }
 
+    fn leave() {
+        let grant = item::grant(self)
+        if grant.respawn_s > 0.0 {
+            self.phase = Phase::Away
+            self.left_s = grant.respawn_s
+        } else {
+            self.phase = Phase::Spent
+            self.left_s = 0.0
+        }
+    }
+
     on touch(actor: Entity) {
-        if self.phase != Phase::Present || !entity::is_player(actor) {
+        if self.phase != Phase::Present || !entity::may_act(actor, self) {
             return
         }
         let grant = item::grant(self)
@@ -33,20 +45,28 @@ entity Pickup {
         if taken <= 0 {
             return
         }
-        item::give(actor, grant.pool, taken)
         sound::play(self, "item_taken")
         light::flash(self, "item_taken")
         self.present(false)
-        if grant.respawn_s > 0.0 {
-            self.phase = Phase::Away
-            self.left_s = grant.respawn_s
+        if grant.duration_s > 0.0 {
+            item::lend(self, actor, grant.pool, taken)
+            self.phase = Phase::Lent
+            self.left_s = grant.duration_s
         } else {
-            self.phase = Phase::Spent
+            item::give(actor, grant.pool, taken)
+            self.leave()
         }
     }
 
     on tick(dt: f32) {
-        if self.phase == Phase::Away {
+        if self.phase == Phase::Lent {
+            self.left_s -= dt
+            if self.left_s <= 0.0 {
+                item::end_loan(self)
+                sound::play(self, "item_ended")
+                self.leave()
+            }
+        } else if self.phase == Phase::Away {
             self.left_s -= dt
             if self.left_s <= 0.0 {
                 self.phase = Phase::Present

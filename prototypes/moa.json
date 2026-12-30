@@ -1,16 +1,18 @@
 {
   "schema": "moa.package/1",
   "name": "prototypes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "requests": [
-    "engine::entity@1",
+    "engine::entity@2",
     "engine::light@1",
     "engine::random@1",
     "engine::sound@1",
-    "play::boss@1",
-    "play::item@1",
+    "play::boss@2",
+    "play::damage@1",
+    "play::item@2",
     "play::mechanism@1",
-    "play::weapon@1"
+    "play::squad@1",
+    "play::weapon@2"
   ],
   "release": { "linux-x86_64": "wamr-aot" }
 }

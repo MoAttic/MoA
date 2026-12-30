@@ -3,7 +3,7 @@
   "kind": "Run",
   "entity": "Teleporter",
   "queries": {
-    "engine::entity::is_player": true,
+    "engine::entity::may_act": true,
     "engine::light::level": 0.0,
     "play::mechanism::exit": {"place": 2, "wait_s": 1.0, "power_group": 5},
     "play::mechanism::since_warp": 10.0

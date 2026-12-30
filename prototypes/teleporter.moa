@@ -23,7 +23,7 @@ entity Teleporter {
     }
 
     on touch(actor: Entity) {
-        if !self.powered || !entity::is_player(actor) {
+        if !self.powered || !entity::may_act(actor, self) {
             return
         }
         let exit = mechanism::exit(self)

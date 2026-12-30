@@ -1,0 +1,13 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Run",
+  "entity": "Wall",
+  "queries": {
+    "play::damage::strength": 50.0
+  },
+  "events": [
+    {"event": "hit", "args": [2, 0, 30.0], "state": {"taken": 30.0, "broken": false}, "commands": [["engine::sound::play", 1, "wall_hit"]], "fuel": 14},
+    {"event": "hit", "args": [2, 0, 30.0], "state": {"taken": 60.0, "broken": true}, "commands": [["engine::entity::show", 1, false], ["engine::sound::play", 1, "wall_break"]], "fuel": 19},
+    {"event": "hit", "args": [2, 0, 30.0], "state": {"taken": 60.0, "broken": true}, "commands": [], "fuel": 3}
+  ]
+}

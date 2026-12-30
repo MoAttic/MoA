@@ -3,12 +3,15 @@
   "modules": [
     {
       "name": "engine::entity",
-      "version": 1,
+      "version": 2,
       "structs": [],
       "functions": [
         { "name": "is_player", "kind": "Query", "cost": 4, "accepts_dead": false,
           "params": [["target", "Entity"]], "returns": "bool",
           "doc": "True when a person controls the target." },
+        { "name": "may_act", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["actor", "Entity"], ["thing", "Entity"]], "returns": "bool",
+          "doc": "True when the host lets the actor use or command the thing, be it a person, a bot or a vehicle." },
         { "name": "at_goal", "kind": "Query", "cost": 4, "accepts_dead": false,
           "params": [["target", "Entity"]], "returns": "bool",
           "doc": "True when the last travel of the target has ended." },
@@ -18,10 +21,7 @@
           "doc": "Moves the target to an offset from its placed position in a time." },
         { "name": "show", "kind": "Command", "cost": 4, "accepts_dead": false,
           "params": [["target", "Entity"], ["shown", "bool"]], "returns": null,
-          "doc": "Shows or hides the target. A hidden target gets no touch." },
-        { "name": "hurt", "kind": "Command", "cost": 4, "accepts_dead": false,
-          "params": [["target", "Entity"], ["damage", "f32"]], "returns": null,
-          "doc": "Takes health points from the target." }
+          "doc": "Shows or hides the target. A hidden target gets no touch." }
       ],
       "events": [
         { "name": "start", "params": [], "doc": "The host attached the behavior. Comes before every other event." },
@@ -73,17 +73,17 @@
     },
     {
       "name": "play::weapon",
-      "version": 1,
+      "version": 2,
       "structs": [
         { "name": "Mode",
           "fields": [["trigger", "u8"], ["flash", "bool"], ["damage", "f32"], ["interval_s", "f32"], ["windup_s", "f32"],
-                     ["reload_s", "f32"], ["pellets", "i32"], ["cost", "i32"], ["needed", "i32"], ["magazine", "i32"]],
-          "doc": "One fire mode. trigger is 0 single, 1 auto, 2 spin and 3 charge. A shot takes cost rounds and starts with needed." }
+                     ["reload_s", "f32"], ["pellets", "i32"], ["cost", "i32"], ["needed", "i32"], ["magazine", "i32"], ["mount", "u32"]],
+          "doc": "One fire mode. trigger is 0 single, 1 auto, 2 spin and 3 charge. A shot takes cost rounds, starts with needed and leaves from mount." }
       ],
       "functions": [
         { "name": "modes", "kind": "Query", "cost": 4, "accepts_dead": false,
           "params": [["target", "Entity"]], "returns": "u32",
-          "doc": "The fire modes of the weapon, 1 or 2." },
+          "doc": "The number of fire modes of the weapon, from 1." },
         { "name": "mode", "kind": "Query", "cost": 4, "accepts_dead": false,
           "params": [["target", "Entity"], ["slot", "u32"]], "returns": "Mode",
           "doc": "The normalized values of a fire mode." },
@@ -94,8 +94,8 @@
           "params": [["target", "Entity"], ["slot", "u32"], ["rounds", "i32"]], "returns": null,
           "doc": "Takes rounds from the pool of the mode." },
         { "name": "fire", "kind": "Command", "cost": 8, "accepts_dead": false,
-          "params": [["target", "Entity"], ["slot", "u32"], ["damage", "f32"], ["pellets", "i32"]], "returns": null,
-          "doc": "Fires pellets that do this damage each. The host owns aim, flight, splash and hits." }
+          "params": [["target", "Entity"], ["mount", "u32"], ["slot", "u32"], ["damage", "f32"], ["pellets", "i32"]], "returns": null,
+          "doc": "Fires pellets that do this damage each from a mount of the target. The host owns aim, flight, splash and hits." }
       ],
       "events": [
         { "name": "trigger", "params": [["slot", "u32"], ["down", "bool"]], "doc": "The holder pressed or released a fire control." },
@@ -104,11 +104,11 @@
     },
     {
       "name": "play::item",
-      "version": 1,
+      "version": 2,
       "structs": [
         { "name": "Grant",
-          "fields": [["pool", "u32"], ["amount", "i32"], ["respawn_s", "f32"], ["light_group", "u32"]],
-          "doc": "What the item gives. respawn_s is 0 for an item that comes once and light_group is 0 for no glow." }
+          "fields": [["pool", "u32"], ["amount", "i32"], ["respawn_s", "f32"], ["light_group", "u32"], ["duration_s", "f32"]],
+          "doc": "What the item gives. respawn_s is 0 for an item that comes once, light_group is 0 for no glow and duration_s is 0 for a gift that stays." }
       ],
       "functions": [
         { "name": "grant", "kind": "Query", "cost": 4, "accepts_dead": false,
@@ -119,13 +119,35 @@
           "doc": "How much more of a pool the actor can hold." },
         { "name": "give", "kind": "Command", "cost": 4, "accepts_dead": false,
           "params": [["actor", "Entity"], ["pool", "u32"], ["amount", "i32"]], "returns": null,
-          "doc": "Adds to a pool of the actor." }
+          "doc": "Adds to a pool of the actor." },
+        { "name": "lend", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["item", "Entity"], ["actor", "Entity"], ["pool", "u32"], ["amount", "i32"]], "returns": null,
+          "doc": "Adds to a pool of the actor until the item ends the loan." },
+        { "name": "end_loan", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["item", "Entity"]], "returns": null,
+          "doc": "Takes back what is left of the loan of the item. Does nothing when the actor is gone." }
       ],
       "events": []
     },
     {
-      "name": "play::boss",
+      "name": "play::damage",
       "version": 1,
+      "structs": [],
+      "functions": [
+        { "name": "strength", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "f32",
+          "doc": "The damage that breaks the target." },
+        { "name": "hurt", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["damage", "f32"]], "returns": null,
+          "doc": "Deals damage to the target." }
+      ],
+      "events": [
+        { "name": "hit", "params": [["source", "Entity"], ["part", "u32"], ["damage", "f32"]], "doc": "Damage reached a part." }
+      ]
+    },
+    {
+      "name": "play::boss",
+      "version": 2,
       "structs": [
         { "name": "Phase",
           "fields": [["floor", "f32"], ["delay_s", "f32"], ["speed", "f32"], ["recover_per_s", "f32"], ["parts", "u32"], ["attacks", "u32"],
@@ -159,7 +181,6 @@
           "params": [["target", "Entity"]], "returns": null, "doc": "Starts the death of the boss." }
       ],
       "events": [
-        { "name": "hit", "params": [["source", "Entity"], ["part", "u32"], ["damage", "f32"]], "doc": "Damage reached a part." },
         { "name": "escort_died", "params": [], "doc": "An escort of the boss died." }
       ]
     },
@@ -193,6 +214,28 @@
       ],
       "events": [
         { "name": "signalled", "params": [["actor", "Entity"]], "doc": "A linked mechanism sent a signal." }
+      ]
+    },
+    {
+      "name": "play::squad",
+      "version": 1,
+      "structs": [],
+      "functions": [
+        { "name": "kind", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["order", "u32"]], "returns": "u8",
+          "doc": "What an order of the game asks for: 0 hold, 1 follow and 2 move." },
+        { "name": "arrived", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "bool", "doc": "True when the last move of the member has ended." },
+        { "name": "follow", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["leader", "Entity"]], "returns": null, "doc": "Stays with the leader." },
+        { "name": "move_to", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["place", "u32"]], "returns": null, "doc": "Goes to a place of the world." },
+        { "name": "halt", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": null, "doc": "Stops and stays." }
+      ],
+      "events": [
+        { "name": "ordered", "params": [["leader", "Entity"], ["order", "u32"], ["place", "u32"]],
+          "doc": "An actor gave the member an order. place is 0 for an order without one." }
       ]
     }
   ]

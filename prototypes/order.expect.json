@@ -1,0 +1,16 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Run",
+  "entity": "Member",
+  "queries": {
+    "engine::entity::is_player": false,
+    "engine::entity::may_act": true,
+    "play::squad::kind": 2,
+    "play::squad::arrived": true
+  },
+  "events": [
+    {"event": "ordered", "args": [2, 7, 4], "state": {"phase": 2}, "commands": [["play::squad::move_to", 1, 4], ["engine::sound::play", 1, "order_heard"]], "fuel": 24},
+    {"event": "tick", "args": [0.25], "state": {"phase": 0}, "commands": [["engine::sound::play", 1, "order_done"]], "fuel": 12},
+    {"event": "tick", "args": [0.25], "state": {"phase": 0}, "commands": [], "fuel": 2}
+  ]
+}

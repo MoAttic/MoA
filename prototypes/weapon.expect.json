@@ -4,15 +4,15 @@
   "entity": "Weapon",
   "queries": {
     "play::weapon::modes": 2,
-    "play::weapon::mode": {"trigger": 1, "flash": true, "damage": 10.0, "interval_s": 0.25, "windup_s": 0.0, "reload_s": 1.0, "pellets": 2, "cost": 1, "needed": 1, "magazine": 8},
+    "play::weapon::mode": {"trigger": 1, "flash": true, "damage": 10.0, "interval_s": 0.25, "windup_s": 0.0, "reload_s": 1.0, "pellets": 2, "cost": 1, "needed": 1, "magazine": 8, "mount": 1},
     "play::weapon::reserve": 30
   },
   "events": [
-    {"event": "start", "args": [], "state": {"phase": 0, "slot": 0, "held": false, "left_s": 0.0, "wound_s": 0.0, "loaded": [8, 0]}, "commands": [["play::weapon::spend", 1, 0, 8]], "fuel": 21},
-    {"event": "trigger", "args": [0, true], "state": {"phase": 2, "slot": 0, "held": true, "left_s": 0.25, "wound_s": 0.0, "loaded": [7, 0]}, "commands": [["play::weapon::fire", 1, 0, 10.0, 2], ["engine::sound::play", 1, "weapon_fire"], ["engine::light::flash", 1, "muzzle"]], "fuel": 53},
-    {"event": "tick", "args": [0.125], "state": {"phase": 2, "slot": 0, "held": true, "left_s": 0.125, "wound_s": 0.0, "loaded": [7, 0]}, "commands": [], "fuel": 4},
-    {"event": "tick", "args": [0.125], "state": {"phase": 2, "slot": 0, "held": true, "left_s": 0.25, "wound_s": 0.0, "loaded": [6, 0]}, "commands": [["play::weapon::fire", 1, 0, 10.0, 2], ["engine::sound::play", 1, "weapon_fire"], ["engine::light::flash", 1, "muzzle"]], "fuel": 49},
-    {"event": "trigger", "args": [0, false], "state": {"phase": 2, "slot": 0, "held": false, "left_s": 0.25, "wound_s": 0.0, "loaded": [6, 0]}, "commands": [], "fuel": 7},
-    {"event": "tick", "args": [0.25], "state": {"phase": 0, "slot": 0, "held": false, "left_s": 0.0, "wound_s": 0.0, "loaded": [6, 0]}, "commands": [], "fuel": 16}
+    {"event": "start", "args": [], "state": {"phase": 0, "slot": 0, "held": false, "left_s": 0.0, "wound_s": 0.0, "loaded": [8, 0, 0, 0, 0, 0, 0, 0]}, "commands": [["play::weapon::spend", 1, 0, 8]], "fuel": 21},
+    {"event": "trigger", "args": [0, true], "state": {"phase": 2, "slot": 0, "held": true, "left_s": 0.25, "wound_s": 0.0, "loaded": [7, 0, 0, 0, 0, 0, 0, 0]}, "commands": [["play::weapon::fire", 1, 1, 0, 10.0, 2], ["engine::sound::play", 1, "weapon_fire"], ["engine::light::flash", 1, "muzzle"]], "fuel": 53},
+    {"event": "tick", "args": [0.125], "state": {"phase": 2, "slot": 0, "held": true, "left_s": 0.125, "wound_s": 0.0, "loaded": [7, 0, 0, 0, 0, 0, 0, 0]}, "commands": [], "fuel": 4},
+    {"event": "tick", "args": [0.125], "state": {"phase": 2, "slot": 0, "held": true, "left_s": 0.25, "wound_s": 0.0, "loaded": [6, 0, 0, 0, 0, 0, 0, 0]}, "commands": [["play::weapon::fire", 1, 1, 0, 10.0, 2], ["engine::sound::play", 1, "weapon_fire"], ["engine::light::flash", 1, "muzzle"]], "fuel": 49},
+    {"event": "trigger", "args": [0, false], "state": {"phase": 2, "slot": 0, "held": false, "left_s": 0.25, "wound_s": 0.0, "loaded": [6, 0, 0, 0, 0, 0, 0, 0]}, "commands": [], "fuel": 7},
+    {"event": "tick", "args": [0.25], "state": {"phase": 0, "slot": 0, "held": false, "left_s": 0.0, "wound_s": 0.0, "loaded": [6, 0, 0, 0, 0, 0, 0, 0]}, "commands": [], "fuel": 16}
   ]
 }

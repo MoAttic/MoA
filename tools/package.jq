@@ -52,6 +52,7 @@ def package_errors:
     else empty end;
   ($table | functions) as $functions
   | ($table | events) as $events
+  | ([$table.modules[] | .name as $module | .events[] | {key: .name, value: $module}] | from_entries) as $owners
   | ($manifest | named("moa.json"; "moa.package/1")),
     ($table | named("moa.capabilities.json"; "moa.capabilities/1")),
     ($events | group_by(.name)[] | select(length > 1) | "two modules declare the event \(.[0].name)"),
@@ -67,6 +68,7 @@ def package_errors:
     ),
     (
       $cases | to_entries[] | .key as $name | .value as $case
+      | ([$tokens[$name] | used_modules]) as $uses
       | (
           ($case | named("case"; "moa.case/1")),
           ($case.entity | select(IN($tokens[$name] | declared_entities) | not) | "the script has no entity \(.)"),
@@ -82,6 +84,7 @@ def package_errors:
             | (.event as $event | [$events[] | select(.name == $event)][0]) as $event
             | (
                 if $event == null then "the host has no event \(.event)"
+                elif $owners[$event.name] | IN($uses[]) | not then "the script does not use the module of \($event.name)"
                 elif .args | takes($event.params; {}) | not then "\(.event) has other parameters"
                 else empty end
               ),

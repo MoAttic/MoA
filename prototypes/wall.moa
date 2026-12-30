@@ -1,0 +1,25 @@
+// A wall that breaks once the damage it took reaches its strength.
+use engine::entity
+use engine::sound
+use play::damage
+
+entity Wall {
+    state {
+        taken: f32 = 0.0
+        broken: bool = false
+    }
+
+    on hit(source: Entity, part: u32, amount: f32) {
+        if self.broken {
+            return
+        }
+        self.taken += amount
+        if self.taken < damage::strength(self) {
+            sound::play(self, "wall_hit")
+            return
+        }
+        self.broken = true
+        entity::show(self, false)
+        sound::play(self, "wall_break")
+    }
+}

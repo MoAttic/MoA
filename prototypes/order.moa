@@ -1,0 +1,40 @@
+// A squad member that obeys an order of an actor who may command it. The game names the orders.
+use engine::entity
+use engine::sound
+use play::squad
+
+const KIND_FOLLOW: u8 = 1
+const KIND_MOVE: u8 = 2
+
+enum Phase: u8 { Holding, Following, Moving }
+
+entity Member {
+    state {
+        phase: Phase = Phase::Holding
+    }
+
+    on ordered(leader: Entity, order: u32, place: u32) {
+        if !entity::may_act(leader, self) {
+            return
+        }
+        let kind = squad::kind(self, order)
+        if kind == KIND_FOLLOW {
+            self.phase = Phase::Following
+            squad::follow(self, leader)
+        } else if kind == KIND_MOVE {
+            self.phase = Phase::Moving
+            squad::move_to(self, place)
+        } else {
+            self.phase = Phase::Holding
+            squad::halt(self)
+        }
+        sound::play(self, "order_heard")
+    }
+
+    on tick(dt: f32) {
+        if self.phase == Phase::Moving && squad::arrived(self) {
+            self.phase = Phase::Holding
+            sound::play(self, "order_done")
+        }
+    }
+}

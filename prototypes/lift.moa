@@ -20,7 +20,7 @@ entity Lift {
     }
 
     on touch(actor: Entity) {
-        if entity::is_player(actor) {
+        if entity::may_act(actor, self) {
             self.call()
         }
     }

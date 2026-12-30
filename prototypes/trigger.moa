@@ -2,6 +2,7 @@
 use engine::entity
 use engine::light
 use engine::sound
+use play::damage
 use play::mechanism
 
 entity Trigger {
@@ -11,7 +12,7 @@ entity Trigger {
     }
 
     on touch(actor: Entity) {
-        if self.spent || self.left_s > 0.0 || !entity::is_player(actor) {
+        if self.spent || self.left_s > 0.0 || !entity::may_act(actor, self) {
             return
         }
         let zone = mechanism::zone(self)
@@ -20,7 +21,7 @@ entity Trigger {
         mechanism::signal(self, actor)
         sound::play(self, "trigger")
         if zone.damage > 0.0 {
-            entity::hurt(actor, zone.damage)
+            damage::hurt(actor, zone.damage)
         }
         if zone.light_group != 0 {
             light::set_group(self, zone.light_group, zone.light_level)
