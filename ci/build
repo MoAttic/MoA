@@ -18,4 +18,7 @@ ctest --test-dir build -j "$jobs" --output-on-failure --no-tests=error
 jq -L tools -L schemas --run-tests tests/tools.test
 tools/check_examples.sh build/moa_grammar
 tools/check_extension.sh build/moa_grammar build/vscode
-run-clang-tidy-23 -p build -j "$jobs" -quiet
+export TIDY_TALLY=$PWD/build/tidy-tally
+: > "$TIDY_TALLY"
+run-clang-tidy-23 -clang-tidy-binary "$PWD/tools/tidy.sh" -p build -j "$jobs" -quiet
+echo "ci/build: clang-tidy left out $(grep -c '^stored$' "$TIDY_TALLY" || true) files it knew to be clean"
