@@ -1,0 +1,12 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Run",
+  "entity": "Elevator",
+  "queries": { "engine::entity::is_player": true, "engine::entity::at_goal": true },
+  "events": [
+    {"event": "touch", "args": [2], "state": {"z_low": 0.0, "z_high": 4.0, "speed": 2.5, "cooldown_s": 2.0, "timer_s": 0.0, "phase": 1}, "commands": [["engine::sound::play", 1, "lift_move"], ["engine::entity::move_z", 1, 4.0, 2.5]], "fuel": 17},
+    {"event": "tick", "args": [0.5], "state": {"z_low": 0.0, "z_high": 4.0, "speed": 2.5, "cooldown_s": 2.0, "timer_s": 2.0, "phase": 2}, "commands": [], "fuel": 8},
+    {"event": "tick", "args": [2.0], "state": {"z_low": 0.0, "z_high": 4.0, "speed": 2.5, "cooldown_s": 2.0, "timer_s": 0.0, "phase": 3}, "commands": [["engine::sound::play", 1, "lift_move"], ["engine::entity::move_z", 1, 0.0, 2.5]], "fuel": 16},
+    {"event": "tick", "args": [0.5], "state": {"z_low": 0.0, "z_high": 4.0, "speed": 2.5, "cooldown_s": 2.0, "timer_s": 0.0, "phase": 0}, "commands": [], "fuel": 9}
+  ]
+}

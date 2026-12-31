@@ -32,6 +32,8 @@ A module uses the WebAssembly 2.0 core without SIMD, reference types, tables, `m
 - `Entity` is an `i64`. `bool` and integers up to 32 bits are an `i32`. A `str` argument is an address and a byte count. A struct argument is the address of a copy. A struct result goes to an address that the module passes last.
 - The compiler emits its own index and division checks. They set `moa.fault` and run `unreachable`, so both tiers report the same code.
 
+[MoaModule.md](MoaModule.md) gives the bytes of the custom sections and the instructions a module may use.
+
 ## What a handler becomes
 
 This is the `touch` handler of the elevator with a cost of 4 for each host function. The state record starts at 1024 and `phase` is its byte 20.
@@ -63,6 +65,11 @@ This is the `touch` handler of the elevator with a cost of 4 for each host funct
               (f32.load offset=4 (i32.const 1024))
               (f32.load offset=8 (i32.const 1024)))))))))
 ```
+
+## Interpreter
+
+- `runtime/` runs the same module without a code generator. It has no third party code and needs no executable memory, so it runs on every target.
+- It is the engine there is today. Wasmtime and the release backends below are not built.
 
 ## Dev tier
 
@@ -102,10 +109,12 @@ The design page quotes published numbers for 2026: Cranelift code runs at 70 to 
 
 ## Command line
 
+`moa check` and `moa build` exist. The other commands are planned.
+
 | Command | Result |
 | --- | --- |
-| `moa check <file>` | Diagnostics as text or JSON |
-| `moa build <package>` | One verified `.wasm` for each source file |
+| `moa check <file> [--json]` | Diagnostics as text or JSON |
+| `moa build <package> --out <folder> [--json]` | One verified `.wasm` for each source file |
 | `moa release <package> --target <name>` | Native artifacts of the named target |
 | `moa watch <package>` | Compiles on save and sends to the running host |
 | `moa lsp` | The language server on standard input and output |

@@ -94,9 +94,9 @@ typedef struct MoaFault {
 } MoaFault;
 
 typedef struct MoaHost {
-    void *user;                                                 /* goes to every function below */
-    bool (*alive)(void *user, MoaEntity entity);                /* required */
-    void (*report)(void *user, const MoaFault *fault);          /* required */
+    void *user;                                        /* goes to the two functions below */
+    bool (*alive)(void *user, MoaEntity entity);       /* required */
+    void (*report)(void *user, const MoaFault *fault); /* required */
     MoaLimits limits;
 } MoaHost;
 
@@ -132,9 +132,10 @@ void moa_runtime_free(MoaRuntime *runtime);
 void moa_runtime_set_tick(MoaRuntime *runtime, uint64_t tick);
 
 /* Binds a function of the table, such as "engine::sound@1" and "play". False with an error when the
- * table has no such query or command. */
-bool moa_bind_query(MoaRuntime *runtime, const char *module, const char *name, MoaQuery query, MoaError *error);
-bool moa_bind_command(MoaRuntime *runtime, const char *module, const char *name, MoaCommand command,
+ * table has no such query or command. The user pointer goes to the function. */
+bool moa_bind_query(MoaRuntime *runtime, const char *module, const char *name, MoaQuery query, void *user,
+                    MoaError *error);
+bool moa_bind_command(MoaRuntime *runtime, const char *module, const char *name, MoaCommand command, void *user,
                       MoaError *error);
 
 /* An event of the table for moa_send, or -1. */

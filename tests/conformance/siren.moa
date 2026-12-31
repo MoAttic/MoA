@@ -1,0 +1,30 @@
+// An alarm that sounds at a fixed rate after a signal and falls silent after its last round.
+use engine::entity
+use engine::sound
+use play::mechanism
+
+entity Siren {
+    state {
+        rounds: u32 = 0
+        left_s: f32 = 0.0
+    }
+
+    on signalled(actor: Entity) {
+        if self.rounds == 0 {
+            self.rounds = mechanism::alarm(self).rounds
+            self.left_s = 0.0
+        }
+    }
+
+    on tick(dt: f32) {
+        if self.rounds == 0 {
+            return
+        }
+        self.left_s -= dt
+        if self.left_s <= 0.0 {
+            self.left_s += mechanism::alarm(self).period_s
+            self.rounds -= 1
+            sound::play(self, "siren")
+        }
+    }
+}

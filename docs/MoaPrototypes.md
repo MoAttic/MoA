@@ -1,6 +1,6 @@
 # MoA prototypes
 
-Eight behaviors test the specification before a compiler exists. They stand in `prototypes/` as one package, and [weapon.moa](../prototypes/weapon.moa) is the largest. The entry page of the specification is [LiveScriptLanguage.md](specification/LiveScriptLanguage.md).
+Eight behaviors test the specification, the compiler and the runtime. They stand in `prototypes/` as one package, and [weapon.moa](../prototypes/weapon.moa) is the largest. The entry page of the specification is [LiveScriptLanguage.md](specification/LiveScriptLanguage.md).
 
 ## Files
 
@@ -15,9 +15,9 @@ Eight behaviors test the specification before a compiler exists. They stand in `
 
 ## Standing of the results
 
-- No MoA compiler ran these files. A throwaway interpreter, written from the pages, read, type checked and ran them. It is not in this repository, since MoA has one frontend.
-- `ci/build` runs the EBNF of the grammar page over each script and checks each case against the host table. An event of a case must belong to a module its script uses. It does not run a script.
-- The fuel in the cases follows the table of [MoaSandbox.md](specification/MoaSandbox.md). It gives the 17 of the elevator case. The open readings below can change other counts.
+- `ci/build` compiles each script and runs its case in `runtime/`. State, commands and fuel agree. The cases came from a throwaway interpreter that was written from the pages before the compiler, so two programs give these numbers.
+- `ci/build` runs the EBNF of the grammar page over each script and checks each case against the host table. An event of a case must belong to a module its script uses.
+- The fuel in the cases follows the table of [MoaSandbox.md](specification/MoaSandbox.md). It gives the 17 of the elevator case. The readings of point 11 now stand on that page.
 
 ## Values
 
@@ -47,7 +47,7 @@ Eight behaviors test the specification before a compiler exists. They stand in `
 | LiveScriptLanguage | Host owned state, silent defaults refused |
 | MoaGrammar | Line ends, `match`, `for`, named module paths, operator order |
 | MoaSemantics | Enums, arrays, entity functions, early `return`, rounding of `f32` |
-| MoaCompiler | Struct results of host functions. Nothing compiled |
+| MoaCompiler | Module contract, struct results of host functions |
 | MoaSandbox | Table, manifest, queries, commands, fuel |
 | MoaHotReload | Read only. No script has a second version yet |
 | MoaEditor | Read only. The `doc` texts are written for its hover |

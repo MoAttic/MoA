@@ -2,13 +2,14 @@
 
 MoA is a small, sandboxed language for game behavior. A saved `.moa` file changes a running game at the next tick. The same file compiles to native code for a release.
 
-Status: designed and signed off, core not built. No compiler or runtime exists. The extension colors files and checks package files. MUST, MUST NOT and MAY have their RFC 2119 meaning on every MoA page.
+Status: the compiler makes Wasm modules and the C runtime runs them. Hot reload, the release backends and the language server are not built. The extension colors files and checks package files. MUST, MUST NOT and MAY have their RFC 2119 meaning on every MoA page.
 
 ## Pages
 
 - [MoaGrammar.md](MoaGrammar.md): tokens, line ends and the full EBNF grammar.
 - [MoaSemantics.md](MoaSemantics.md): types, conversions, evaluation, entities, faults.
 - [MoaCompiler.md](MoaCompiler.md): the shared frontend, the Wasm module, the dev tier and the release tier.
+- [MoaModule.md](MoaModule.md): the sections and instructions of a module.
 - [MoaSandbox.md](MoaSandbox.md): the capability table, limits, fuel and what a host owes a script.
 - [MoaHotReload.md](MoaHotReload.md): the swap at a tick boundary and the state migration rules.
 - [MoaEditor.md](MoaEditor.md): version one of the Visual Studio Code extension.
@@ -30,8 +31,9 @@ The pages also hold choices the design left to the specification, such as line e
 | Part | Folder | Holds | Used by |
 | --- | --- | --- | --- |
 | LanguageSpec | `docs/specification/`, `schemas/`, `tests/` | These pages and the conformance suite | Every other part |
-| LanguageFrontend | `compiler/` | Lexer, parser, AST, type checker, safety verifier, Wasm emitter | Editor, runtime, backend |
-| LanguageRuntime | `runtime/` | Wasmtime host, tick boundary swap, state migration | A host in development |
+| LanguageContract | `contract/` | Host table, types, module reader and verifier | Frontend and runtime |
+| LanguageFrontend | `compiler/` | Lexer, parser, AST, type checker, Wasm emitter | Editor, runtime, backend |
+| LanguageRuntime | `runtime/` | Interpreter, state of entities. Later the swap and the state migration | A host |
 | LanguageBackend | `compiler/` | LLVM or WAMR AOT build of the same Wasm | A host in release |
 | LanguageSandbox | `runtime/` | Capability table, limits, fault records | Runtime and backend |
 | LanguageEditor | `editors/vscode/` | Visual Studio Code extension and LSP client | People who write `.moa` |

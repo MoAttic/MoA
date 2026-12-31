@@ -1,0 +1,14 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Run",
+  "entity": "Siren",
+  "queries": { "play::mechanism::alarm": {"period_s": 0.5, "rounds": 2} },
+  "events": [
+    {"event": "tick", "args": [0.25], "state": {"rounds": 0, "left_s": 0.0}, "commands": [], "fuel": 3},
+    {"event": "signalled", "args": [2], "state": {"rounds": 2, "left_s": 0.0}, "commands": [], "fuel": 8},
+    {"event": "tick", "args": [0.25], "state": {"rounds": 1, "left_s": 0.25}, "commands": [["engine::sound::play", 1, "siren"]], "fuel": 15},
+    {"event": "signalled", "args": [2], "state": {"rounds": 1, "left_s": 0.25}, "commands": [], "fuel": 2},
+    {"event": "tick", "args": [0.25], "state": {"rounds": 0, "left_s": 0.5}, "commands": [["engine::sound::play", 1, "siren"]], "fuel": 15},
+    {"event": "tick", "args": [0.25], "state": {"rounds": 0, "left_s": 0.5}, "commands": [], "fuel": 3}
+  ]
+}

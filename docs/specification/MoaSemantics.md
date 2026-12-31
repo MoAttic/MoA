@@ -26,7 +26,7 @@ This page gives the constructs of [MoaGrammar.md](MoaGrammar.md) their meaning. 
 ## Constants and conversions
 
 - A number literal has no type of its own. It takes the type its place asks for and MUST fit it, else `MOA3002`.
-- With no type asked for, an integer literal is `i32` and a float literal is `f32`.
+- Beside an operator and in a range the other side asks for its own type. With no type asked for, an integer literal is `i32` and a float literal is `f32`.
 - An integer literal never becomes a float. Write `1.0`.
 - A float literal rounds to the nearest value, ties to even.
 - `const` values, state initializers, array counts and variant values are constant expressions. They use literals, constants, variants, operators and struct or array values, and no call to a function.
@@ -46,13 +46,13 @@ Built-in functions: `sqrt`, `abs`, `floor`, `ceil`, `trunc`, `round_even`, `min`
 ## Evaluation
 
 - Operands and arguments are evaluated from left to right. `&&` and `||` skip the right side when the left side decides.
-- Integer `+`, `-`, `*` and unary `-` wrap at the width of the type. A shift count uses its low bits, as many as the width needs. `>>` keeps the sign of a signed value.
+- Integer `+`, `-`, `*` and unary `-` wrap at the width of the type. A shift count has the type of the shifted value and uses its low bits, as many as the width needs. `>>` keeps the sign of a signed value.
 - Integer division rounds toward zero. A division by zero and the smallest value divided by `-1` fault with `MOA6003`. The smallest value `% -1` is 0.
 - Float operations follow IEEE 754 with ties to even. A multiply and an add are never fused. A NaN is the canonical NaN in a state field and in an argument of a host function.
-- An index is an integer. One outside the array faults with `MOA6002`. A constant index outside the array is a compile error.
+- `%` and the bit operators take integers. An index is an integer. One outside the array faults with `MOA6002`. A constant index outside the array is a compile error.
 - `if` and `while` take a `bool`.
 - `for i in a..b` evaluates both bounds once, runs from `a` to `b - 1` and does not run when `b <= a`. Both bounds have one integer type and `i` cannot change.
-- `match` takes an integer, a `bool` or an enum. It MUST cover every value or have one `else` arm as its last arm. A value MUST NOT appear twice.
+- `match` takes an integer, a `bool` or an enum. A path in a pattern names a variant. It MUST cover every value or have one `else` arm as its last arm. A value MUST NOT appear twice.
 
 ## Functions
 

@@ -4,7 +4,7 @@ The suite decides what MoA is when a page and a program differ in practice. This
 
 ## Form of a case
 
-A case is one `.moa` file and one `.expect.json` file with the same name. Cases stand in `tests/conformance/`, in a folder for each page of the specification. A case holds no name or asset of a game.
+A case is one `.moa` file and one `.expect.json` file with the same name. Cases stand in `tests/conformance/` and `prototypes/`. A case holds no name or asset of a game.
 
 | Kind | Proves |
 | --- | --- |
@@ -76,15 +76,20 @@ A code never changes its meaning and is never used again. Code families: 1 token
 | `MOA3011` | A constant index outside the array |
 | `MOA3012` | A constant expression that is not constant |
 | `MOA3013` | A `migrate` block that calls a host function |
+| `MOA3014` | A type that cannot exist or is too large, such as a struct in itself or an array of 0 |
+| `MOA3015` | `break` or `continue` outside a loop |
 | `MOA4001` | A module, function or event the table does not have |
 | `MOA4002` | A module the package does not request |
 | `MOA4003` | A version the host does not offer |
 | `MOA4004` | A handler with other parameter types than its event |
+| `MOA4005` | A manifest, a host table or a host setting that is not valid |
+| `MOA4006` | Two used modules that declare one event |
 | `MOA6001` | Fuel spent |
 | `MOA6002` | An index outside the array |
 | `MOA6003` | A division by zero or past the range |
 | `MOA6004` | Too many commands |
 | `MOA6005` | A dead handle or a failed host function |
+| `MOA6006` | A module of another compiler that broke its own bounds |
 
 ## Phase one: core language
 
@@ -128,7 +133,6 @@ Phase two needs its own signed-off design before its grammar enters [MoaGrammar.
 
 ## Open points
 
-- The language the frontend is written in.
 - The publisher id of the extension.
 - Sharing source between `.moa` files. Phase one compiles each file alone.
 - Player made scripts in a released game. They need a sandboxed tier on the player's machine, and native artifacts from players stay refused.

@@ -1,0 +1,38 @@
+// The elevator of the entry page of the specification.
+use engine::entity
+use engine::sound
+
+entity Elevator {
+    state {
+        z_low: f32 = 0.0
+        z_high: f32 = 4.0
+        speed: f32 = 2.5
+        cooldown_s: f32 = 2.0
+        timer_s: f32 = 0.0
+        phase: u8 = 0
+    }
+
+    on touch(actor: Entity) {
+        if self.phase == 0 && entity::is_player(actor) {
+            self.phase = 1
+            sound::play(self, "lift_move")
+            entity::move_z(self, self.z_high, self.speed)
+        }
+    }
+
+    on tick(dt: f32) {
+        if self.phase == 1 && entity::at_goal(self) {
+            self.phase = 2
+            self.timer_s = self.cooldown_s
+        } else if self.phase == 2 {
+            self.timer_s -= dt
+            if self.timer_s <= 0.0 {
+                self.phase = 3
+                sound::play(self, "lift_move")
+                entity::move_z(self, self.z_low, self.speed)
+            }
+        } else if self.phase == 3 && entity::at_goal(self) {
+            self.phase = 0
+        }
+    }
+}

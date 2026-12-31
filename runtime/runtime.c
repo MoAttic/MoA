@@ -9,6 +9,7 @@ enum { NO_NAME = 4001, NO_GRANT = 5004, BAD_USE = 4005 };
 typedef struct {
     MoaQuery query;
     MoaCommand command;
+    void *user;
 } Binding;
 
 typedef struct {
@@ -164,19 +165,22 @@ static Binding *find_binding(MoaRuntime *runtime, const char *module, const char
     return &runtime->bindings[function->id];
 }
 
-bool moa_bind_query(MoaRuntime *runtime, const char *module, const char *name, MoaQuery query, MoaError *error) {
+bool moa_bind_query(MoaRuntime *runtime, const char *module, const char *name, MoaQuery query, void *user,
+                    MoaError *error) {
     Binding *binding = find_binding(runtime, module, name, false, error);
     if (binding != nullptr) {
         binding->query = query;
+        binding->user = user;
     }
     return binding != nullptr;
 }
 
-bool moa_bind_command(MoaRuntime *runtime, const char *module, const char *name, MoaCommand command,
+bool moa_bind_command(MoaRuntime *runtime, const char *module, const char *name, MoaCommand command, void *user,
                       MoaError *error) {
     Binding *binding = find_binding(runtime, module, name, true, error);
     if (binding != nullptr) {
         binding->command = command;
+        binding->user = user;
     }
     return binding != nullptr;
 }
@@ -264,8 +268,9 @@ static FaultCode run_query(MoaRuntime *runtime, Machine *machine, const HostFunc
         }
     }
     MoaValue result = {.kind = (MoaKind)type->kind, .size = compound ? type->size : 0};
-    if (!runtime->bindings[function->id].query(runtime->host.user, runtime->args, function->param_count, &result,
-                                               compound ? result_bytes : nullptr) ||
+    const Binding *binding = &runtime->bindings[function->id];
+    if (!binding->query(binding->user, runtime->args, function->param_count, &result,
+                        compound ? result_bytes : nullptr) ||
         result.kind != (MoaKind)type->kind) {
         return FAULT_HOST;
     }
@@ -334,7 +339,8 @@ static void send_commands(MoaRuntime *runtime) {
                 args[j].as.natural = 0;
             }
         }
-        runtime->bindings[function->id].command(runtime->host.user, args, function->param_count);
+        const Binding *binding = &runtime->bindings[function->id];
+        binding->command(binding->user, args, function->param_count);
     }
 }
 

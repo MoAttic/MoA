@@ -1,0 +1,51 @@
+{
+  "schema": "moa.capabilities/1",
+  "modules": [
+    {
+      "name": "engine::entity",
+      "version": 1,
+      "structs": [],
+      "functions": [
+        { "name": "is_player", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "bool",
+          "doc": "True when a person controls the target." },
+        { "name": "at_goal", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "bool",
+          "doc": "True when the last move of the target has ended." },
+        { "name": "move_z", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["goal", "f32"], ["speed", "f32"]], "returns": null,
+          "doc": "Moves the target to a height at a speed." }
+      ],
+      "events": [
+        { "name": "touch", "params": [["actor", "Entity"]], "doc": "Something touched the entity." },
+        { "name": "tick", "params": [["dt", "f32"]], "doc": "One fixed simulation step in seconds." }
+      ]
+    },
+    {
+      "name": "engine::sound",
+      "version": 1,
+      "structs": [],
+      "functions": [
+        { "name": "play", "kind": "Command", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"], ["cue", "str"]], "returns": null,
+          "doc": "Plays a sound cue at the target." }
+      ],
+      "events": []
+    },
+    {
+      "name": "play::mechanism",
+      "version": 1,
+      "structs": [
+        { "name": "Alarm", "fields": [["period_s", "f32"], ["rounds", "u32"]],
+          "doc": "How often an alarm sounds and how many times." }
+      ],
+      "functions": [
+        { "name": "alarm", "kind": "Query", "cost": 4, "accepts_dead": false,
+          "params": [["target", "Entity"]], "returns": "Alarm", "doc": "The values of an alarm." }
+      ],
+      "events": [
+        { "name": "signalled", "params": [["actor", "Entity"]], "doc": "A linked mechanism sent a signal." }
+      ]
+    }
+  ]
+}

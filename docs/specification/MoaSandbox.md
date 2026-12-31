@@ -83,10 +83,11 @@ The host sets each limit. A missing limit is an error, since no value fits every
 | `memory_pages` | Wasm pages of a module | Refused at load |
 | `state_bytes` | State record of one entity | Refused at load |
 | `stack_bytes` | Deepest stack, known by the compiler | Refused at load |
-| `fuel_per_event` | Work of one handler | Fault `MOA6001` |
+| `fuel_per_event` | Work of one handler, counted by the module | Fault `MOA6001` |
+| `steps_per_event` | Instructions of one handler, counted by the runtime | Fault `MOA6001` |
 | `commands_per_event` | Commands of one handler | Fault `MOA6004` |
 
-One tick costs at most `fuel_per_event` times the events delivered in it.
+One tick costs at most `fuel_per_event` times the events delivered in it. Steps bound a module of another compiler, which may not count its fuel.
 
 ## Fuel
 
@@ -95,9 +96,9 @@ Fuel counts work on the source, so an optimizer cannot change it.
 | Work | Cost |
 | --- | --- |
 | Start of a handler, a migration or a MoA function | 1 |
-| Each statement that runs, a block without its own cost | 1 |
+| Each statement that runs, a block without its own cost. The `if` of `else if` is a statement and an arm of `match` is none | 1 |
 | Each round of `while` or `for` | 1 |
-| A copy, comparison or fill of a struct or array | 1 for each started 64 bytes |
+| A copy, comparison or fill of a struct or array | 1 for each started 64 bytes. A value that goes to a local, a field, an argument or a result is one copy |
 | A host function | `cost` of the capability table |
 
 - Charges are taken together at the start of each straight run of code. A run ends at a branch, at the start and end of a loop, at the right side of `&&` and `||` and after a call of a MoA function. When a run has too little fuel, `MOA6001` is the fault and nothing of the run happens.

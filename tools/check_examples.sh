@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The grammar parses each example of the pages and of prototypes/, and each example package agrees
-# with its manifest, its host table and its cases.
+# The grammar parses each example of the pages, of prototypes/ and of tests/conformance/, and each
+# of these packages agrees with its manifest, its host table and its cases.
 #
 #   tools/check_examples.sh <moa_grammar>
 set -euo pipefail
@@ -10,14 +10,14 @@ page=docs/specification/MoaGrammar.md
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 
-mapfile -t scripts < <(find prototypes -name '*.moa' | sort)
+mapfile -t scripts < <(find prototypes tests/conformance -name '*.moa' | sort)
 mapfile -t pages < <(find docs -name '*.md' | sort)
 "$grammar" check "$page" "${pages[@]}"
 "$grammar" check "$page" "${scripts[@]}"
 
 jq -n 'reduce inputs as $schema ({}; .[$schema.title] = $schema)' schemas/*.json > "$work/schemas.json"
-mapfile -t manifests < <(find prototypes -name moa.json | sort)
-((${#manifests[@]} > 0)) || { echo "tools/check_examples.sh: no package in prototypes/" >&2; exit 1; }
+mapfile -t manifests < <(find prototypes tests/conformance -name moa.json | sort)
+((${#manifests[@]} > 0)) || { echo "tools/check_examples.sh: no package was found" >&2; exit 1; }
 for manifest in "${manifests[@]}"; do
     package=$(dirname "$manifest")
     for script in "$package"/*.moa; do
