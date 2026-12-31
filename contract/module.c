@@ -19,7 +19,7 @@ enum {
     EXPORT_GLOBAL = 3,
     MAX_PARAMS = 256,
     MAX_EXPORTS = 4096,
-    MAX_MODULE_BYTES = 1 << 22,
+    MAX_MODULE_BYTES = 4194304,
     MAX_FUNCTIONS = 16384,
     BAD_MODULE = 5005,
     NO_HOST_NAME = 4001,
@@ -137,7 +137,7 @@ static bool read_imports(ModuleReader *in, const HostTable *table) {
     Module *module = in->common.module;
     Reader *section = &in->sections[SECTION_IMPORT];
     const uint32_t count = section->at == nullptr ? 0 : read_count(section);
-    const HostFunction **imports = arena_take(in->common.arena, count, sizeof *imports);
+    const HostFunction **imports = (const HostFunction **)arena_take(in->common.arena, count, sizeof *imports);
     WasmSignature *signatures = arena_take(in->common.arena, count, sizeof *signatures);
     in->common.import_types = signatures;
     for (uint32_t i = 0; i < count; i++) {
@@ -233,11 +233,12 @@ static bool read_data(ModuleReader *in) {
     const uint32_t count = section->at == nullptr ? 0 : read_count(section);
     DataSegment *data = arena_take(in->common.arena, count, sizeof *data);
     for (uint32_t i = 0; i < count; i++) {
-        const bool active = read_byte(section) == 0 && read_byte(section) == OP_I32_CONST;
+        const unsigned mode = read_byte(section);
+        const unsigned op = read_byte(section);
         const int64_t at = read_signed(section, 32);
         const bool ended = read_byte(section) == OP_END;
         const Text bytes = read_text(section);
-        if (section->failed || !active || !ended || at < 0 ||
+        if (section->failed || mode != 0 || op != OP_I32_CONST || !ended || at < 0 ||
             (uint64_t)at + bytes.size > (uint64_t)module->pages * WASM_PAGE_BYTES) {
             return fail(in, "a data segment is passive or outside the memory");
         }
@@ -292,10 +293,9 @@ static bool check_import_section(ModuleReader *in) {
             const Type *type = j < count ? function->params[j].type : function->result;
             const unsigned kind = read_byte(section);
             const uint32_t index = kind == TYPE_STRUCT ? read_u32(section) : 0;
-            const bool fits =
-                kind == TYPE_STRUCT && type->kind == TYPE_STRUCT
-                    ? index < layout->type_count && type_same_shape(layout->types[index], type)
-                    : kind == (unsigned)type->kind;
+            const bool fits = kind == TYPE_STRUCT && type->kind == TYPE_STRUCT
+                                  ? index < layout->type_count && type_same_shape(layout->types[index], type)
+                                  : kind == (unsigned)type->kind;
             if (section->failed || !fits) {
                 return problem_set(in->common.why, NO_HOST_VERSION, "the function %.*s has another signature",
                                    (int)function->name.size, function->name.at);
@@ -368,8 +368,8 @@ static bool link_exports(ModuleReader *in, const HostTable *table) {
     }
     const Layout *layout = &module->layout;
     const uint64_t memory_bytes = (uint64_t)module->pages * WASM_PAGE_BYTES;
-    uint32_t *handlers = arena_take(in->common.arena, (size_t)layout->entity_count * table->event_count + 1,
-                                    sizeof *handlers);
+    uint32_t *handlers =
+        arena_take(in->common.arena, (size_t)layout->entity_count * table->event_count + 1, sizeof *handlers);
     for (uint32_t i = 0; i < layout->entity_count; i++) {
         const LayoutEntity *entity = &layout->entities[i];
         if ((uint64_t)layout->record_at + entity->size > memory_bytes) {

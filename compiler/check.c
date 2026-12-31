@@ -41,11 +41,9 @@ const Symbol *find_symbol(const Checker *in, Text name) {
 
 Builtin find_builtin(Text name) {
     static const char *const NAMES[] = {
-        [BUILTIN_SQRT] = "sqrt", [BUILTIN_ABS] = "abs",
-        [BUILTIN_FLOOR] = "floor", [BUILTIN_CEIL] = "ceil",
-        [BUILTIN_TRUNC] = "trunc", [BUILTIN_ROUND_EVEN] = "round_even",
-        [BUILTIN_MIN] = "min", [BUILTIN_MAX] = "max",
-        [BUILTIN_LEN] = "len",
+        [BUILTIN_SQRT] = "sqrt", [BUILTIN_ABS] = "abs",     [BUILTIN_FLOOR] = "floor",
+        [BUILTIN_CEIL] = "ceil", [BUILTIN_TRUNC] = "trunc", [BUILTIN_ROUND_EVEN] = "round_even",
+        [BUILTIN_MIN] = "min",   [BUILTIN_MAX] = "max",     [BUILTIN_LEN] = "len",
     };
     for (int i = BUILTIN_SQRT; i <= (int)BUILTIN_LEN; i++) {
         if (text_is(name, NAMES[i])) {
@@ -77,7 +75,7 @@ void add_type(Program *program, const Type *type) {
     }
     if (program->type_count == program->type_room) {
         const uint32_t room = 2 * program->type_room + 16;
-        const Type **grown = arena_take(program->arena, room, sizeof *grown);
+        const Type **grown = (const Type **)arena_take(program->arena, room, sizeof *grown);
         if (program->type_count > 0) {
             memcpy((void *)grown, (const void *)program->types, program->type_count * sizeof *grown);
         }
@@ -104,7 +102,7 @@ const Type *array_type(Checker *in, const Type *element, uint32_t count, Range r
     }
     if (in->array_count == in->array_room) {
         const size_t room = 2 * in->array_room + 16;
-        const Type **grown = arena_take(in->arena, room, sizeof *grown);
+        const Type **grown = (const Type **)arena_take(in->arena, room, sizeof *grown);
         if (in->array_count > 0) {
             memcpy((void *)grown, (const void *)in->arrays, in->array_count * sizeof *grown);
         }
@@ -202,8 +200,8 @@ const Type *resolve_struct(Checker *in, StructDecl *decl) {
     return &decl->type;
 }
 
-static bool check_variant_value(const Checker *in, const VariantDecl *variant, const TypeVariant *known,
-                                uint32_t count, uint64_t value) {
+static bool check_variant_value(const Checker *in, const VariantDecl *variant, const TypeVariant *known, uint32_t count,
+                                uint64_t value) {
     for (uint32_t i = 0; i < count; i++) {
         if (text_equal(known[i].name, variant->name)) {
             complain(in, HIDDEN_NAME, variant->range, "the variant %.*s stands twice", (int)variant->name.size,
@@ -445,8 +443,8 @@ static void check_event(const Checker *in, Function *handler) {
             bytes_add(&wanted, ", ", i > 0 ? 2 : 0);
             bytes_add(&wanted, name.at, name.size);
         }
-        complain(in, WRONG_HANDLER, handler->range, "the event %.*s has the parameters (%.*s)",
-                 (int)handler->name.size, handler->name.at, (int)wanted.size, (const char *)wanted.at);
+        complain(in, WRONG_HANDLER, handler->range, "the event %.*s has the parameters (%.*s)", (int)handler->name.size,
+                 handler->name.at, (int)wanted.size, (const char *)wanted.at);
     }
 }
 

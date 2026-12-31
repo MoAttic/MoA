@@ -68,8 +68,10 @@ static_assert(sizeof((MoaError){}.text) == sizeof((Problem){}.text));
 
 static bool list_table(MoaRuntime *runtime) {
     const HostTable *table = &runtime->table;
-    runtime->functions = arena_take(&runtime->arena, (size_t)table->function_count + 1, sizeof *runtime->functions);
-    runtime->events = arena_take(&runtime->arena, (size_t)table->event_count + 1, sizeof *runtime->events);
+    runtime->functions = (const HostFunction **)arena_take(&runtime->arena, (size_t)table->function_count + 1,
+                                                           sizeof *runtime->functions);
+    runtime->events =
+        (const HostEvent **)arena_take(&runtime->arena, (size_t)table->event_count + 1, sizeof *runtime->events);
     runtime->bindings = arena_take(&runtime->arena, (size_t)table->function_count + 1, sizeof *runtime->bindings);
     uint32_t most = 0;
     for (uint32_t i = 0; i < table->module_count; i++) {
@@ -537,8 +539,7 @@ void moa_detach(MoaInstance *instance) {
 }
 
 static bool args_fit(const MoaRuntime *runtime, int event, const MoaValue *args, size_t count) {
-    if (event < 0 || (uint32_t)event >= runtime->table.event_count ||
-        count != runtime->events[event]->param_count) {
+    if (event < 0 || (uint32_t)event >= runtime->table.event_count || count != runtime->events[event]->param_count) {
         return false;
     }
     for (size_t i = 0; i < count; i++) {

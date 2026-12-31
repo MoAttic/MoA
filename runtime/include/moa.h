@@ -108,12 +108,12 @@ typedef bool (*MoaQuery)(void *user, const MoaValue *args, size_t count, MoaValu
 typedef void (*MoaCommand)(void *user, const MoaValue *args, size_t count);
 
 typedef enum MoaStatus {
-    MOA_DONE,           /* the handler ran */
-    MOA_UNHANDLED,      /* the behavior has no handler for the event */
-    MOA_FAULTED,        /* the handler faulted, its state is unchanged */
-    MOA_STOPPED,        /* an earlier fault stopped the entity */
-    MOA_BUSY,           /* a handler or a command of this runtime runs */
-    MOA_BAD_ARGUMENTS   /* the arguments do not fit the event */
+    MOA_DONE,         /* the handler ran */
+    MOA_UNHANDLED,    /* the behavior has no handler for the event */
+    MOA_FAULTED,      /* the handler faulted, its state is unchanged */
+    MOA_STOPPED,      /* an earlier fault stopped the entity */
+    MOA_BUSY,         /* a handler or a command of this runtime runs */
+    MOA_BAD_ARGUMENTS /* the arguments do not fit the event */
 } MoaStatus;
 
 typedef struct MoaOutcome {

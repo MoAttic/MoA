@@ -47,12 +47,12 @@ typedef struct {
 
 typedef struct {
     int tick;
-    int arrives;     // the tick at which the lift ends its way
-    float height_m;  // where the lift goes
-    bool signalled;  // the zone signalled the lift in this tick
-    int reserve;     // rounds in the pool
+    int arrives;    // the tick at which the lift ends its way
+    float height_m; // where the lift goes
+    bool signalled; // the zone signalled the lift in this tick
+    int reserve;    // rounds in the pool
     int shots;
-    int trips;       // times the lift left
+    int trips; // times the lift left
     int cues;
     int faults;
     uint64_t digest; // of every state after every tick

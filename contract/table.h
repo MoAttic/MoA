@@ -28,7 +28,7 @@ typedef struct {
 } HostEvent;
 
 struct HostModule {
-    Text name;     // engine::sound
+    Text name;      // engine::sound
     Text versioned; // engine::sound@1
     const Type *structs;
     uint32_t struct_count;

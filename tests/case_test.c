@@ -45,7 +45,9 @@ static Text read_text_file(Arena *arena, const char *path) {
     }
     Bytes bytes = {.arena = arena};
     char part[4096];
-    for (size_t size = fread(part, 1, sizeof part, file); size > 0; size = fread(part, 1, sizeof part, file)) {
+    size_t size = sizeof part;
+    while (size == sizeof part) {
+        size = fread(part, 1, sizeof part, file);
         bytes_add(&bytes, part, size);
     }
     (void)fclose(file);
@@ -207,13 +209,15 @@ static void check_state(Case *owner, const LayoutEntity *entity, const MoaInstan
         fail(owner, "the case does not list the state of", entity->name);
         return;
     }
+    bool same = true;
     for (uint32_t i = 0; i < entity->field_count; i++) {
         const TypeField *field = &entity->fields[i];
         if (memcmp(expected + field->offset, found + field->offset, field->type->size) != 0) {
             fail(owner, "another state in", field->name);
+            same = false;
         }
     }
-    if (memcmp(expected, found, size) != 0) {
+    if (same && memcmp(expected, found, size) != 0) {
         fail(owner, "the unused bytes are not 0 in the state of", entity->name);
     }
 }
@@ -237,8 +241,7 @@ static void run_event(Case *owner, MoaRuntime *runtime, MoaInstance *instance, c
     }
     owner->command = json_get(entry, "commands")->first;
     const char *name = text_copy(owner->arena, event->name).at;
-    const MoaOutcome outcome =
-        moa_send(instance, moa_event(runtime, event->module->versioned.at, name), args, count);
+    const MoaOutcome outcome = moa_send(instance, moa_event(runtime, event->module->versioned.at, name), args, count);
     if (outcome.status != MOA_DONE) {
         fail(owner, "the handler did not end well for", event->name);
     }
@@ -266,17 +269,16 @@ static void run_case(Case *owner, Text table_text, const Package *package, Text 
     for (uint32_t i = 0; i < module.layout.entity_count; i++) {
         entity = text_equal(module.layout.entities[i].name, entity_name) ? &module.layout.entities[i] : entity;
     }
-    const char **grants = arena_take(owner->arena, package->request_count, sizeof *grants);
+    const char **grants = (const char **)arena_take(owner->arena, package->request_count, sizeof *grants);
     for (size_t i = 0; i < package->request_count; i++) {
         grants[i] = package->requests[i]->versioned.at;
     }
     MoaRuntime *runtime = new_host(owner, table_text, package->table);
-    MoaModule *loaded = runtime == nullptr ? nullptr
-                                           : moa_module_load(runtime, wasm.at, wasm.size, grants,
-                                                             package->request_count, &error);
+    MoaModule *loaded = runtime == nullptr
+                            ? nullptr
+                            : moa_module_load(runtime, wasm.at, wasm.size, grants, package->request_count, &error);
     MoaInstance *instance =
-        loaded == nullptr ? nullptr
-                          : moa_attach(loaded, text_copy(owner->arena, entity_name).at, SELF, &error);
+        loaded == nullptr ? nullptr : moa_attach(loaded, text_copy(owner->arena, entity_name).at, SELF, &error);
     if (instance == nullptr || entity == nullptr) {
         fail(owner, "nothing runs:", text_of(error.text));
         moa_runtime_free(runtime);

@@ -287,9 +287,9 @@ typedef struct {
     Layout layout;
     const LineEntry *lines;
     uint32_t line_count;
-    const uint32_t *handlers;   // entity * events of the table + event. The function plus 1, or 0
-    const bool *used_modules;   // by the index in the table
-    uint32_t slots;             // the most that a handler needs
+    const uint32_t *handlers; // entity * events of the table + event. The function plus 1, or 0
+    const bool *used_modules; // by the index in the table
+    uint32_t slots;           // the most that a handler needs
     uint32_t calls;
 } Module;
 

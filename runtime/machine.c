@@ -14,6 +14,11 @@ static float to_f32(uint64_t slot) {
     return f32_of_bits((uint32_t)slot);
 }
 
+// An i32 fills the low half of a slot. The high half is 0.
+static uint32_t bits_of_i32(int64_t value) {
+    return (uint32_t)(int32_t)value;
+}
+
 uint8_t *machine_bytes(const Machine *machine, uint64_t at, uint64_t size) {
     return at <= machine->memory_size && size <= machine->memory_size - at ? machine->memory + at : nullptr;
 }
@@ -30,9 +35,9 @@ static uint64_t load(unsigned op, const uint8_t *from) {
     memcpy(&value, from, access_bytes(op));
     switch (op) {
     case OP_I32_LOAD8_S:
-        return (uint32_t)(int32_t)(int8_t)value;
+        return bits_of_i32((int8_t)value);
     case OP_I32_LOAD16_S:
-        return (uint32_t)(int32_t)(int16_t)value;
+        return bits_of_i32((int16_t)value);
     case OP_I64_LOAD8_S:
         return (uint64_t)(int64_t)(int8_t)value;
     case OP_I64_LOAD16_S:
@@ -72,10 +77,6 @@ static const double TWO_31 = 2147483648.0;
 static const double TWO_32 = 4294967296.0;
 static const double TWO_63 = 9223372036854775808.0;
 static const double TWO_64 = 18446744073709551616.0;
-
-static uint32_t bits_of_i32(int64_t value) {
-    return (uint32_t)(int32_t)value;
-}
 
 // One operand.
 static uint64_t unary(unsigned op, uint64_t x) {
@@ -132,9 +133,9 @@ static uint64_t unary(unsigned op, uint64_t x) {
     case OP_I64_EXTEND32_S:
         return (uint64_t)(int64_t)(int32_t)w;
     case OP_I32_EXTEND8_S:
-        return (uint32_t)(int32_t)(int8_t)w;
+        return bits_of_i32((int8_t)w);
     case OP_I32_EXTEND16_S:
-        return (uint32_t)(int32_t)(int16_t)w;
+        return bits_of_i32((int16_t)w);
     case OP_I64_EXTEND8_S:
         return (uint64_t)(int64_t)(int8_t)w;
     case OP_I64_EXTEND16_S:
@@ -226,7 +227,7 @@ static uint32_t binary_i32(unsigned op, uint32_t a, uint32_t b) {
     case OP_I32_SHL:
         return a << count;
     case OP_I32_SHR_S:
-        return (uint32_t)(x >> count);
+        return (uint32_t)shift_signed(x, count);
     case OP_I32_SHR_U:
         return a >> count;
     case OP_I32_ROTL:
@@ -284,7 +285,7 @@ static uint64_t binary_i64(unsigned op, uint64_t a, uint64_t b) {
     case OP_I64_SHL:
         return a << count;
     case OP_I64_SHR_S:
-        return (uint64_t)(x >> count);
+        return shift_signed(x, (unsigned)count);
     case OP_I64_SHR_U:
         return a >> count;
     case OP_I64_ROTL:
@@ -370,8 +371,8 @@ static bool divides_badly(unsigned op, uint64_t a, uint64_t b) {
 
 // The conversions that trap are true when the value has no integer.
 static bool converts_badly(unsigned op, uint64_t x) {
-    const bool narrow = op == OP_I32_TRUNC_F32_S || op == OP_I32_TRUNC_F32_U || op == OP_I64_TRUNC_F32_S ||
-                        op == OP_I64_TRUNC_F32_U;
+    const bool narrow =
+        op == OP_I32_TRUNC_F32_S || op == OP_I32_TRUNC_F32_U || op == OP_I64_TRUNC_F32_S || op == OP_I64_TRUNC_F32_U;
     const double value = trunc(narrow ? (double)to_f32(x) : f64_of_bits(x));
     switch (op) {
     case OP_I32_TRUNC_F32_S:

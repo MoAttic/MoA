@@ -22,7 +22,9 @@ add_library(moa_contract STATIC
 target_include_directories(moa_contract PUBLIC contract)
 # A multiply and an add that are fused round once and give other bits.
 target_compile_options(moa_contract PUBLIC -ffp-contract=off)
-target_link_libraries(moa_contract PUBLIC m)
+if(NOT MSVC)
+  target_link_libraries(moa_contract PUBLIC m)
+endif()
 
 # What a game links.
 add_library(moa_runtime STATIC runtime/machine.c runtime/runtime.c runtime/values.c)
@@ -37,7 +39,9 @@ target_link_libraries(moa_compiler PUBLIC moa_contract)
 add_executable(moa compiler/main.c)
 target_link_libraries(moa PRIVATE moa_compiler)
 
+# A game builds the compiler when something asks for it. The command needs POSIX.
 if(NOT PROJECT_IS_TOP_LEVEL)
+  set_target_properties(moa moa_compiler PROPERTIES EXCLUDE_FROM_ALL ON)
   return()
 endif()
 

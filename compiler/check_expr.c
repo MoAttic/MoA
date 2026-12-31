@@ -50,8 +50,7 @@ static bool is_untyped(const Expr *expr) {
     case EXPR_UNARY:
         return expr->op != MARK_NOT && is_untyped(expr->left);
     case EXPR_BINARY:
-        return (expr->op == MARK_SHL || expr->op == MARK_SHR ||
-                (expr->op >= MARK_ADD && expr->op <= MARK_BIT_XOR)) &&
+        return (expr->op == MARK_SHL || expr->op == MARK_SHR || (expr->op >= MARK_ADD && expr->op <= MARK_BIT_XOR)) &&
                is_untyped(expr->left) && is_untyped(expr->right);
     default:
         return false;
@@ -188,8 +187,8 @@ static const Type *check_struct(Checker *in, Expr *expr, const Type *type) {
         valid = expect(in, arg, field->type) && valid;
     }
     if (valid && expr->arg_count != type->count) {
-        complain(in, WRONG_TYPE, expr->range, "the struct %.*s has %u fields and %zu are given",
-                 (int)type->name.size, type->name.at, type->count, expr->arg_count);
+        complain(in, WRONG_TYPE, expr->range, "the struct %.*s has %u fields and %zu are given", (int)type->name.size,
+                 type->name.at, type->count, expr->arg_count);
         return nullptr;
     }
     return valid ? type : nullptr;
@@ -295,8 +294,8 @@ static const Type *check_builtin(Checker *in, Expr *expr, Builtin builtin) {
     const bool valid = type == nullptr || (two || builtin == BUILTIN_ABS ? type_is_number(type) : type_is_float(type));
     if (!valid) {
         const Text name = show(in, type);
-        complain(in, WRONG_TYPE, arg->range, "%.*s does not take %.*s", (int)expr->path.first.size,
-                 expr->path.first.at, (int)name.size, name.at);
+        complain(in, WRONG_TYPE, arg->range, "%.*s does not take %.*s", (int)expr->path.first.size, expr->path.first.at,
+                 (int)name.size, name.at);
     }
     return valid ? type : nullptr;
 }
@@ -342,6 +341,9 @@ static const Type *check_list(Checker *in, Expr *expr, const Type *want) {
             first = first->next;
         }
         first = first != nullptr ? first : expr->args;
+        if (first == nullptr) {
+            return nullptr; // the grammar gives a list one element or more
+        }
         element = check_expr(in, first, nullptr);
         if (element == nullptr) {
             return nullptr;
@@ -392,8 +394,7 @@ static const Type *check_binary(Checker *in, const Expr *expr, const Type *want)
         return expect(in, expr->right, boolean) && left ? boolean : nullptr;
     }
     const bool equality = op == MARK_EQUAL || op == MARK_UNEQUAL;
-    const bool order =
-        op == MARK_LESS || op == MARK_LESS_EQUAL || op == MARK_GREATER || op == MARK_GREATER_EQUAL;
+    const bool order = op == MARK_LESS || op == MARK_LESS_EQUAL || op == MARK_GREATER || op == MARK_GREATER_EQUAL;
     const Type *type = check_pair(in, expr->left, expr->right, equality || order ? nullptr : want);
     if (type == nullptr) {
         return nullptr;
@@ -471,8 +472,7 @@ static const Type *check_index(Checker *in, const Expr *expr) {
     Value value = {};
     // A negative value has high bits, so it is outside too.
     if (constant_value(in->arena, expr->right, &value) && value.bits >= base->count) {
-        complain(in, WRONG_INDEX, expr->right->range, "the index is outside the %u elements of the array",
-                 base->count);
+        complain(in, WRONG_INDEX, expr->right->range, "the index is outside the %u elements of the array", base->count);
         return nullptr;
     }
     return base->element;

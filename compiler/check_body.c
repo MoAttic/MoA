@@ -18,7 +18,7 @@ static void declare_local(Checker *in, const Local *local) {
     (void)check_new_name(in, local->name, local->range);
     if (in->local_count == in->local_room) {
         const size_t room = 2 * in->local_room + 32;
-        const Local **grown = arena_take(in->arena, room, sizeof *grown);
+        const Local **grown = (const Local **)arena_take(in->arena, room, sizeof *grown);
         if (in->local_count > 0) {
             memcpy((void *)grown, (const void *)in->locals, in->local_count * sizeof *grown);
         }
@@ -54,8 +54,7 @@ static void check_writable(const Checker *in, const Expr *place) {
     while (root->meaning != MEANS_STATE && (root->kind == EXPR_FIELD || root->kind == EXPR_INDEX)) {
         root = root->left;
     }
-    const bool fixed =
-        root->meaning == MEANS_CONST || (root->meaning == MEANS_LOCAL && !root->local->changes);
+    const bool fixed = root->meaning == MEANS_CONST || (root->meaning == MEANS_LOCAL && !root->local->changes);
     if (fixed) {
         complain(in, FIXED_VALUE, place->range, "%.*s cannot change, only a var and a state field can",
                  (int)root->path.first.size, root->path.first.at);

@@ -121,8 +121,8 @@ const Type *type_array(Arena *arena, const Type *element, uint32_t count) {
         return nullptr;
     }
     Type *type = arena_take(arena, 1, sizeof *type);
-    *type = (Type){
-        .kind = TYPE_ARRAY, .size = (uint32_t)size, .align = element->align, .count = count, .element = element};
+    *type =
+        (Type){.kind = TYPE_ARRAY, .size = (uint32_t)size, .align = element->align, .count = count, .element = element};
     return type;
 }
 

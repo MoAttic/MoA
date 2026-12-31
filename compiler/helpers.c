@@ -251,7 +251,7 @@ uint32_t get_helper(Output *out, HelperKind kind, unsigned op, const Type *type)
     }
     if (out->helper_count == out->helper_room) {
         const uint32_t room = 2 * out->helper_room + 16;
-        Helper **grown = arena_take(out->arena, room, sizeof *grown);
+        Helper **grown = (Helper **)arena_take(out->arena, room, sizeof *grown);
         if (out->helper_count > 0) {
             memcpy((void *)grown, (const void *)out->helpers, out->helper_count * sizeof *grown);
         }

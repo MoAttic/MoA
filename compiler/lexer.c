@@ -6,8 +6,8 @@
 #include <string.h>
 
 static const char *const WORDS[] = {
-    "as", "break", "const", "continue", "else",   "enum", "false",  "fn",   "for", "if",
-    "in", "let",   "match", "return",   "self",   "struct", "true", "use",  "var", "while",
+    "as", "break", "const", "continue", "else", "enum",   "false", "fn",  "for", "if",
+    "in", "let",   "match", "return",   "self", "struct", "true",  "use", "var", "while",
 };
 static_assert(sizeof WORDS / sizeof *WORDS == WORD_WHILE - WORD_AS + 1);
 
@@ -104,9 +104,9 @@ static void end_line(Lexer *lexer) {
         return;
     }
     const TokenKind last = lexer->tokens[lexer->count - 1].kind;
-    if ((last >= TOKEN_IDENT && last <= TOKEN_STRING) || last == WORD_SELF || last == WORD_TRUE ||
-        last == WORD_FALSE || last == WORD_BREAK || last == WORD_CONTINUE || last == WORD_RETURN ||
-        last == MARK_CLOSE || last == MARK_CLOSE_INDEX || last == MARK_CLOSE_BLOCK) {
+    if ((last >= TOKEN_IDENT && last <= TOKEN_STRING) || last == WORD_SELF || last == WORD_TRUE || last == WORD_FALSE ||
+        last == WORD_BREAK || last == WORD_CONTINUE || last == WORD_RETURN || last == MARK_CLOSE ||
+        last == MARK_CLOSE_INDEX || last == MARK_CLOSE_BLOCK) {
         add(lexer, TOKEN_NEWLINE, lexer->at);
     }
 }
@@ -186,7 +186,8 @@ static bool lex_string(Lexer *lexer) {
         valid = valid && lexer->at > digits && peek(lexer, 0) == '}' && code < 0x110000U &&
                 !(code >= 0xD800U && code < 0xE000U);
         if (!valid) {
-            return report(lexer->report, 1001, (Range){escape, escape + 1, lexer->line}, "an unknown escape in a string");
+            return report(lexer->report, 1001, (Range){escape, escape + 1, lexer->line},
+                          "an unknown escape in a string");
         }
         lexer->at++;
     }
@@ -284,16 +285,14 @@ static bool lex_next(Lexer *lexer) {
 }
 
 bool lex(const Report *to, Token **out, size_t *count) {
-    enum { MAX_SOURCE = 1 << 24 };
+    enum { MAX_SOURCE = 16777216 };
     const Text source = to->source;
     if (source.size > MAX_SOURCE) {
         return report(to, 1001, (Range){0, 0, 1}, "the file is larger than 16 MiB");
     }
     // A token takes a byte or more and a line end follows a token.
-    Lexer lexer = {.report = to,
-                   .source = source,
-                   .line = 1,
-                   .tokens = arena_take(to->arena, 2 * source.size + 2, sizeof(Token))};
+    Lexer lexer = {
+        .report = to, .source = source, .line = 1, .tokens = arena_take(to->arena, 2 * source.size + 2, sizeof(Token))};
     while (lexer.at < source.size) {
         if (!lex_next(&lexer)) {
             return false;

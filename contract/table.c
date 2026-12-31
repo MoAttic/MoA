@@ -52,7 +52,7 @@ static bool check_doc(const TableReader *in, const Json *entry, Text name) {
 }
 
 // Reads pairs of a name and a type. Structs are allowed for the parameters of a function alone.
-static bool read_typed(const TableReader *in, const Json *list, Text owner, bool for_function, const TypeField **out,
+static bool read_typed(const TableReader *in, const Json *list, Text owner, bool for_function, TypeField **out,
                        uint32_t *count) {
     if (list->kind != JSON_ARRAY) {
         return problem_set(in->why, BAD_FILE, "%.*s has no list of names and types", (int)owner.size, owner.at);
@@ -102,16 +102,12 @@ static bool read_structs(const TableReader *in, const Json *list) {
         if (type_named(type->name) != nullptr || module_struct(in->module, type->name) != nullptr) {
             return problem_set(in->why, BAD_FILE, "the type %.*s stands twice", size, type->name.at);
         }
-        const TypeField *fields = nullptr;
+        TypeField *fields = nullptr;
         if (!read_typed(in, json_get(entry, "fields"), type->name, false, &fields, &type->count)) {
             return false;
         }
-        TypeField *laid = arena_take(in->arena, type->count, sizeof *laid);
-        for (uint32_t i = 0; i < type->count; i++) {
-            laid[i] = fields[i];
-        }
-        type->fields = laid;
-        if (type->count == 0 || !type_lay_fields(laid, type->count, &type->size, &type->align)) {
+        type->fields = fields;
+        if (type->count == 0 || !type_lay_fields(fields, type->count, &type->size, &type->align)) {
             return problem_set(in->why, BAD_FILE, "the struct %.*s has no field or is too large", size, type->name.at);
         }
         in->module->struct_count++;
@@ -155,17 +151,19 @@ static bool read_functions(const TableReader *in, const Json *list) {
         out->is_command = kind->kind == JSON_STRING && text_is(kind->text, "Command");
         const bool is_query = kind->kind == JSON_STRING && text_is(kind->text, "Query");
         if ((!out->is_command && !is_query) || cost->kind != JSON_INTEGER || cost->integer < 0 ||
-            cost->integer > MAX_COST || dead->kind != JSON_BOOL ||
-            module_function(in->module, out->name) != nullptr || module_struct(in->module, out->name) != nullptr) {
+            cost->integer > MAX_COST || dead->kind != JSON_BOOL || module_function(in->module, out->name) != nullptr ||
+            module_struct(in->module, out->name) != nullptr) {
             return problem_set(in->why, BAD_FILE, "%.*s stands twice or has a wrong kind, cost or accepts_dead",
                                (int)out->name.size, out->name.at);
         }
         out->cost = (uint32_t)cost->integer;
         out->accepts_dead = dead->truth;
-        if (!read_typed(in, json_get(entry, "params"), out->name, true, &out->params, &out->param_count) ||
+        TypeField *params = nullptr;
+        if (!read_typed(in, json_get(entry, "params"), out->name, true, &params, &out->param_count) ||
             !read_result(in, json_get(entry, "returns"), out)) {
             return false;
         }
+        out->params = params;
         out->id = in->table->function_count++;
         in->module->function_count++;
     }
@@ -178,12 +176,14 @@ static bool read_events(const TableReader *in, const Json *list) {
     in->module->events = events;
     for (const Json *entry = list->first; entry != nullptr; entry = entry->next) {
         HostEvent *out = &events[in->module->event_count];
+        TypeField *params = nullptr;
         out->module = in->module;
         if (!json_has_keys(entry, "an event of the host table", KEYS, in->why) || !read_name(in, entry, &out->name) ||
             !check_doc(in, entry, out->name) ||
-            !read_typed(in, json_get(entry, "params"), out->name, false, &out->params, &out->param_count)) {
+            !read_typed(in, json_get(entry, "params"), out->name, false, &params, &out->param_count)) {
             return false;
         }
+        out->params = params;
         if (module_event(in->module, out->name) != nullptr) {
             return problem_set(in->why, BAD_FILE, "the event %.*s stands twice", (int)out->name.size, out->name.at);
         }

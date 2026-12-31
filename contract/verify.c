@@ -3,7 +3,7 @@
 
 #include <string.h>
 
-enum { BAD_MODULE = 5005, MAX_LOCALS = 4096, MAX_SLOTS = 1 << 17, MAX_CALLS = 1024 };
+enum { BAD_MODULE = 5005, MAX_LOCALS = 4096, MAX_SLOTS = 131072, MAX_CALLS = 1024 };
 
 typedef struct {
     unsigned kind; // OP_BLOCK, OP_LOOP, OP_IF, OP_ELSE, or OP_END for the whole function

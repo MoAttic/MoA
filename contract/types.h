@@ -51,7 +51,7 @@ struct Type {
 };
 
 // The largest value of one type. It keeps every sum of sizes inside 32 bits.
-enum { MAX_TYPE_BYTES = 1 << 24 };
+enum { MAX_TYPE_BYTES = 16777216 };
 
 [[nodiscard]] const Type *type_scalar(TypeKind kind);
 

@@ -902,8 +902,9 @@ bool parse(const Report *to, const Token *tokens, size_t count, File *out) {
             *entities = parse_entity(&in);
             entities = &(*entities)->next;
         } else {
-            fail(&in, SYNTAX, word->kind == WORD_USE ? "each use stands before the other declarations"
-                                                     : "a file holds use, const, enum, struct, fn and entity");
+            fail(&in, SYNTAX,
+                 word->kind == WORD_USE ? "each use stands before the other declarations"
+                                        : "a file holds use, const, enum, struct, fn and entity");
         }
         need(&in, TOKEN_NEWLINE, "a declaration ends with its line");
     }

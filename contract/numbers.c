@@ -42,6 +42,11 @@ double canonical_f64(double value) {
     return isnan(value) ? f64_of_bits(0x7FF8000000000000U) : value;
 }
 
+uint64_t shift_signed(int64_t value, unsigned count) {
+    const uint64_t bits = (uint64_t)value;
+    return value < 0 ? ~(~bits >> count) : bits >> count;
+}
+
 int64_t clamp_signed(double value, unsigned bits) {
     const double bound = ldexp(1.0, (int)bits - 1); // a power of two, so it is exact
     const int64_t high = INT64_MAX >> (64 - bits);

@@ -17,7 +17,7 @@ static const char USAGE[] =
     "each line. The exit status is 0 without an error, 1 with a diagnostic and 2 for a wrong command\n"
     "line or a file that cannot be read.\n";
 
-enum { STATUS_GOOD = 0, STATUS_DIAGNOSTIC = 1, STATUS_UNREADABLE = 2, MAX_BYTES = 1 << 24 };
+enum { STATUS_GOOD = 0, STATUS_DIAGNOSTIC = 1, STATUS_UNREADABLE = 2, MAX_BYTES = 16777216 };
 
 static bool read_file(Arena *arena, const char *path, Text *out) {
     FILE *file = fopen(path, "rb");
@@ -27,8 +27,10 @@ static bool read_file(Arena *arena, const char *path, Text *out) {
     }
     Bytes bytes = {.arena = arena};
     char part[16384];
-    size_t size = 0;
-    while (bytes.size < MAX_BYTES && (size = fread(part, 1, sizeof part, file)) > 0) {
+    // A short read is the end of the file or an error.
+    size_t size = sizeof part;
+    while (bytes.size < MAX_BYTES && size == sizeof part) {
+        size = fread(part, 1, sizeof part, file);
         bytes_add(&bytes, part, size);
     }
     const bool whole = ferror(file) == 0 && bytes.size < MAX_BYTES;
@@ -73,8 +75,9 @@ static void print_diagnostic(const char *path, const Diagnostic *found, bool jso
     }
     (void)fputs("{\"file\": ", stdout);
     print_json(path);
-    (void)printf(", \"code\": \"MOA%d\", \"line\": %u, \"column\": %u, \"end_line\": %u, \"end_column\": %u, \"text\": ",
-                 found->code, found->line, found->column, found->end_line, found->end_column);
+    (void)printf(
+        ", \"code\": \"MOA%d\", \"line\": %u, \"column\": %u, \"end_line\": %u, \"end_column\": %u, \"text\": ",
+        found->code, found->line, found->column, found->end_line, found->end_column);
     print_json(found->text.at);
     (void)fputs("}\n", stdout);
 }
@@ -134,8 +137,8 @@ static int check_file(Arena *arena, const char *path, bool json) {
 }
 
 static int compare_names(const void *a, const void *b) {
-    const char *const *left = a;
-    const char *const *right = b;
+    const char *const *left = (const char *const *)a;
+    const char *const *right = (const char *const *)b;
     return strcmp(*left, *right);
 }
 
@@ -157,7 +160,7 @@ static bool list_sources(Arena *arena, const char *folder, const char ***out, si
         }
         if (*count == room) {
             room = 2 * room + 16;
-            const char **grown = arena_take(arena, room, sizeof *grown);
+            const char **grown = (const char **)arena_take(arena, room, sizeof *grown);
             for (size_t i = 0; i < *count; i++) {
                 grown[i] = names[i];
             }
@@ -201,8 +204,13 @@ static int build_package(Arena *arena, const char *folder, const char *target, b
 }
 
 int main(int argc, char **argv) {
-    const bool json = argc > 1 && strcmp(argv[argc - 1], "--json") == 0;
-    const int count = json ? argc - 1 : argc;
+    int count = 0;
+    bool json = false;
+    // --json counts at the end alone, so a file may have this name.
+    for (; count < argc && !json; count++) {
+        json = count > 0 && count == argc - 1 && strcmp(argv[count], "--json") == 0;
+    }
+    count -= json;
     const bool checks = count == 3 && strcmp(argv[1], "check") == 0;
     const bool builds = count == 5 && strcmp(argv[1], "build") == 0 && strcmp(argv[3], "--out") == 0;
     if (!checks && !builds) {
@@ -210,8 +218,7 @@ int main(int argc, char **argv) {
         return STATUS_UNREADABLE;
     }
     Arena arena = {};
-    const int status =
-        checks ? check_file(&arena, argv[2], json) : build_package(&arena, argv[2], argv[4], json);
+    const int status = checks ? check_file(&arena, argv[2], json) : build_package(&arena, argv[2], argv[4], json);
     arena_free(&arena);
     return status;
 }

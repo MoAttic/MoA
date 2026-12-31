@@ -169,7 +169,7 @@ static void expect_no_crash(const Package *package, const char *source) {
         Text wasm = {};
         (void)moa_compile(&arena, (Text){source, i}, package, &found, &wasm);
         char *damaged = arena_take(&arena, size + 1, 1);
-        memcpy(damaged, source, size);
+        memcpy(damaged, source, size + 1);
         if (i < size) {
             damaged[i] = MARKS[i % (sizeof MARKS - 1)];
         }

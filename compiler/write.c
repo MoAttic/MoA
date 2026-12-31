@@ -14,7 +14,7 @@ typedef struct {
     size_t line_room;
 } Writer;
 
-enum { MAX_MEMORY = 1 << 28, NO_TYPE = 3014 };
+enum { MAX_MEMORY = 268435456, NO_TYPE = 3014 };
 
 static uint64_t aligned(uint64_t value) {
     return (value + 15) / 16 * 16;
@@ -306,8 +306,7 @@ static LayoutEntity describe_entity(const Writer *to, const EntityDecl *entity) 
     }
     for (const Function *function = entity->functions; function != nullptr; function = function->next) {
         if (function->kind == FUNCTION_HANDLER) {
-            handlers[out.handler_count++] =
-                (LayoutHandler){function->event->module->versioned, function->event->name};
+            handlers[out.handler_count++] = (LayoutHandler){function->event->module->versioned, function->event->name};
         } else if (function->kind == FUNCTION_MIGRATE) {
             uint32_t params = 0;
             for (const Param *param = function->params; param != nullptr; param = param->next) {

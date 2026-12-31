@@ -13,6 +13,9 @@
 [[nodiscard]] float canonical_f32(float value);
 [[nodiscard]] double canonical_f64(double value);
 
+// Shifts right and fills with the sign.
+[[nodiscard]] uint64_t shift_signed(int64_t value, unsigned count);
+
 // Rounds toward zero and clamps to an integer of so many bits. A NaN gives 0.
 [[nodiscard]] int64_t clamp_signed(double value, unsigned bits);
 [[nodiscard]] uint64_t clamp_unsigned(double value, unsigned bits);

@@ -576,7 +576,7 @@ static uint32_t import_number(Output *out, const HostFunction *function) {
     }
     if (out->import_count == out->import_room) {
         const uint32_t room = 2 * out->import_room + 16;
-        const HostFunction **grown = arena_take(out->arena, room, sizeof *grown);
+        const HostFunction **grown = (const HostFunction **)arena_take(out->arena, room, sizeof *grown);
         if (out->import_count > 0) {
             memcpy((void *)grown, (const void *)out->imports, out->import_count * sizeof *grown);
         }
@@ -1082,7 +1082,7 @@ void emit_functions(Output *out) {
             count++;
         }
     }
-    out->functions = arena_take(out->arena, count, sizeof *out->functions);
+    out->functions = (Function **)arena_take(out->arena, count, sizeof *out->functions);
     for (Function *function = file->functions; function != nullptr; function = function->next) {
         add_function(out, function);
     }

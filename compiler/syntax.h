@@ -123,7 +123,7 @@ typedef struct {
 
 struct TypeNode {
     Range range;
-    Text name;         // or an array of an element and a count
+    Text name; // or an array of an element and a count
     TypeNode *element;
     Expr *count;
 };
@@ -174,15 +174,15 @@ typedef enum {
 struct Expr {
     ExprKind kind;
     Range range;
-    TokenKind op;   // EXPR_UNARY and EXPR_BINARY
-    Expr *left;     // the operand, the base of a field or an index, the element of a repeat
-    Expr *right;    // the second operand, the index, the count of a repeat
-    Path path;      // EXPR_PATH and EXPR_CALL
-    bool on_self;   // self.name(...)
-    bool negative;  // a minus stands before the EXPR_INT
-    bool too_large; // an EXPR_INT past 64 bits
-    uint64_t number; // EXPR_INT, and 0 or 1 of EXPR_BOOL
-    Text text;       // the digits of EXPR_FLOAT, the bytes of EXPR_STRING, the name of EXPR_FIELD
+    TokenKind op;        // EXPR_UNARY and EXPR_BINARY
+    Expr *left;          // the operand, the base of a field or an index, the element of a repeat
+    Expr *right;         // the second operand, the index, the count of a repeat
+    Path path;           // EXPR_PATH and EXPR_CALL
+    bool on_self;        // self.name(...)
+    bool negative;       // a minus stands before the EXPR_INT
+    bool too_large;      // an EXPR_INT past 64 bits
+    uint64_t number;     // EXPR_INT, and 0 or 1 of EXPR_BOOL
+    Text text;           // the digits of EXPR_FLOAT, the bytes of EXPR_STRING, the name of EXPR_FIELD
     TypeNode *type_node; // EXPR_CAST
     Expr *args;          // of a call or a list
     size_t arg_count;
@@ -259,13 +259,13 @@ struct Statement {
     StatementKind kind;
     Range range;
     Statement *next;
-    Local local;         // STATEMENT_LET and STATEMENT_FOR
-    TypeNode *type_node; // STATEMENT_LET, or null
-    TokenKind op;        // STATEMENT_ASSIGN
-    Expr *place;         // STATEMENT_ASSIGN
-    Expr *value;         // the value, call, condition, subject or lower bound
-    Expr *bound;         // the upper bound of STATEMENT_FOR
-    Block *block;        // the body
+    Local local;          // STATEMENT_LET and STATEMENT_FOR
+    TypeNode *type_node;  // STATEMENT_LET, or null
+    TokenKind op;         // STATEMENT_ASSIGN
+    Expr *place;          // STATEMENT_ASSIGN
+    Expr *value;          // the value, call, condition, subject or lower bound
+    Expr *bound;          // the upper bound of STATEMENT_FOR
+    Block *block;         // the body
     Statement *otherwise; // STATEMENT_IF: a STATEMENT_IF or a STATEMENT_BLOCK
     Arm *arms;
 };
@@ -292,7 +292,7 @@ struct ConstDecl {
     TypeNode *type_node;
     Expr *value;
     ConstDecl *next;
-    unsigned state; // 0 not checked, 1 being checked, 2 checked
+    unsigned state;     // 0 not checked, 1 being checked, 2 checked
     const Type *type;   // null after an error
     const Value *known; // null after an error
 };
@@ -382,8 +382,8 @@ struct EntityDecl {
     StateField *fields;
     Function *functions; // functions, handlers and migrate blocks in source order
     EntityDecl *next;
-    Range state_range;   // of the state block, with line 0 without one
-    Range late_state;    // of one that is second or not first, with line 0 without one
+    Range state_range; // of the state block, with line 0 without one
+    Range late_state;  // of one that is second or not first, with line 0 without one
     // From the checker.
     TypeField *layout;
     uint32_t field_count;

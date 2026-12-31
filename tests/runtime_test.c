@@ -378,7 +378,8 @@ static const char *const PROGRAMS[] = {
     "struct Row { flag: bool, at: f64, slot: [u16; 3] }\n"
     "const NONE: Row = Row(slot: [0; 3], at: 0.0, flag: false)\n"
     "entity T {\nstate { r: i32 = 0, rows: [Row; 3] = [NONE; 3], many: [u32; 600] = [0; 600] }\n"
-    "on step() {\nlet n: i32 = 1\nself.rows[n].slot[n + 1] = 65535\nself.rows[2] = Row(flag: true, slot: [1, 2, 3], at: 2.5)\n"
+    "on step() {\nlet n: i32 = 1\nself.rows[n].slot[n + 1] = 65535\nself.rows[2] = Row(flag: true, slot: [1, 2, 3], "
+    "at: 2.5)\n"
     "self.many = [7; 600]\nlet row = self.rows[2]\n"
     "if self.rows[1] != NONE && self.rows[0] == NONE && row.slot[2] == 3 && row.at == 2.5 && row.flag"
     " && self.many[n * 599] == 7 {\nself.r = 1\n}\n}\n}\n",
@@ -388,7 +389,8 @@ static const char *const PROGRAMS[] = {
     "fn odd(n: i32) -> bool {\nmatch n {\n1, 3, -5 { return true }\nelse { return false }\n}\n}\n"
     "entity T {\nstate { r: i32 = 0, k: Kind = Kind::Mid }\non step() {\n"
     "match self.k {\nKind::Low {}\nKind::Mid {\nself.k = Kind::High\n}\nKind::High {}\n}\n"
-    "if rank(self.k) == 2 && rank(Kind::Mid) == 1 && odd(-5) && !odd(2) && Kind::Mid as i32 == -4 {\nself.r = 1\n}\n}\n}\n",
+    "if rank(self.k) == 2 && rank(Kind::Mid) == 1 && odd(-5) && !odd(2) && Kind::Mid as i32 == -4 {\nself.r = "
+    "1\n}\n}\n}\n",
     // A host struct is compared and kept with its unused bytes at 0.
     "use test::run\nentity T {\nstate { r: i32 = 0 }\non step() {\n"
     "if run::pair() == run::Pair(b: 1.5, a: 7) {\nself.r = 1\n}\n}\n}\n",
@@ -530,9 +532,9 @@ static void check_handles_and_instances(void) {
 
     MoaInstance *late = moa_attach(stage.module, "T", 9, &error);
     MoaInstance *early = moa_attach(stage.module, "T", 2, &error);
-    MoaInstance *quiet = moa_attach(stage.module, "Quiet", 3, &error);
-    expect(late != nullptr && early != nullptr && quiet != nullptr, "more instances");
-    expect(moa_send(quiet, stage.meet, &who, 1).status == MOA_UNHANDLED, "an event without a handler");
+    MoaInstance *idle = moa_attach(stage.module, "Quiet", 3, &error);
+    expect(late != nullptr && early != nullptr && idle != nullptr, "more instances");
+    expect(moa_send(idle, stage.meet, &who, 1).status == MOA_UNHANDLED, "an event without a handler");
     expect(moa_attach(stage.module, "None", 3, &error) == nullptr && error.code == 4001, "an unknown behavior");
     expect(moa_attach(stage.module, "T", 0, &error) == nullptr, "entity 0");
 
@@ -595,7 +597,7 @@ static void check_refusals(void) {
     // A host whose table gives a function another cost would count other fuel.
     char *changed = arena_take(&arena, sizeof TABLE, 1);
     memcpy(changed, TABLE, sizeof TABLE);
-    char *cost = strstr(changed, "\"cost\": 3");
+    char *cost = strstr(changed, "\"cost\": 2");
     cost[strlen("\"cost\": ")] = '4';
     runtime = moa_runtime_new(&whole, changed, sizeof TABLE - 1, &error);
     expect_refused(runtime, wasm, 1, 4003, "a function with another cost");

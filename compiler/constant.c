@@ -152,7 +152,7 @@ static bool integer_result(TokenKind op, const Type *type, uint64_t a, uint64_t 
         *out = a << count;
         break;
     default: // MARK_SHR
-        *out = type_is_signed(type) ? (uint64_t)((int64_t)a >> count) : a >> count;
+        *out = type_is_signed(type) ? shift_signed((int64_t)a, count) : a >> count;
         break;
     }
     *out = wrap_integer(type, *out);
@@ -187,8 +187,7 @@ static bool binary(Arena *arena, const Expr *expr, Value *out) {
         return true;
     }
     if (left.type->kind == TYPE_F32) {
-        const float value =
-            float_result(expr->op, f32_of_bits((uint32_t)left.bits), f32_of_bits((uint32_t)right.bits));
+        const float value = float_result(expr->op, f32_of_bits((uint32_t)left.bits), f32_of_bits((uint32_t)right.bits));
         out->bits = f32_bits(canonical_f32(value));
         return true;
     }
@@ -224,8 +223,7 @@ static uint64_t cast(const Value *in, const Type *to) {
         if (to->kind == TYPE_F64) {
             return f64_bits(canonical_f64(value));
         }
-        return type_is_signed(to) ? (uint64_t)clamp_signed(value, 8 * to->size)
-                                  : clamp_unsigned(value, 8 * to->size);
+        return type_is_signed(to) ? (uint64_t)clamp_signed(value, 8 * to->size) : clamp_unsigned(value, 8 * to->size);
     }
     if (type_is_signed(from) && to->kind == TYPE_F32) {
         return f32_bits((float)(int64_t)in->bits);

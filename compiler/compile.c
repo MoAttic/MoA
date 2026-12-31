@@ -28,8 +28,8 @@ static bool read_request(const HostTable *table, const Json *entry, Package *out
             size--;
         }
         const bool other = size > 0 && offers(table, (Text){name.at, size - 1});
-        return problem_set(why, other ? NO_HOST_VERSION : NO_HOST_NAME, "the host does not offer %.*s",
-                           (int)name.size, name.at);
+        return problem_set(why, other ? NO_HOST_VERSION : NO_HOST_NAME, "the host does not offer %.*s", (int)name.size,
+                           name.at);
     }
     for (size_t i = 0; i < out->request_count; i++) {
         if (text_equal(out->requests[i]->name, (*slot)->name)) {
@@ -59,7 +59,7 @@ bool package_read(Arena *arena, Text manifest, const HostTable *table, Package *
     }
     out->name = name->text;
     out->version = version->text;
-    const HostModule **list = arena_take(arena, requests->count, sizeof *list);
+    const HostModule **list = (const HostModule **)arena_take(arena, requests->count, sizeof *list);
     out->requests = list;
     for (const Json *entry = requests->first; entry != nullptr; entry = entry->next) {
         if (!read_request(table, entry, out, &list[out->request_count], why)) {

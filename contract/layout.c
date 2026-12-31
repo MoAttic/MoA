@@ -124,8 +124,7 @@ static const Type *read_type(LayoutReader *reader, unsigned depth) {
 }
 
 // The offsets must be those of the layout rule, so nothing else checks them again.
-static bool read_fields(LayoutReader *reader, const TypeField **out, uint32_t *count, uint32_t *size,
-                        uint32_t *align) {
+static bool read_fields(LayoutReader *reader, const TypeField **out, uint32_t *count, uint32_t *size, uint32_t *align) {
     *count = read_count(&reader->in);
     TypeField *fields = arena_take(reader->arena, *count, sizeof *fields);
     uint32_t *offsets = arena_take(reader->arena, *count, sizeof *offsets);
@@ -216,7 +215,7 @@ bool layout_read(Arena *arena, Reader in, Layout *out, Problem *why) {
     out->stack_bytes = read_u32(&reader.in);
     const uint32_t type_count = read_count(&reader.in);
     Type *types = arena_take(arena, type_count, sizeof *types);
-    const Type **pointers = arena_take(arena, type_count, sizeof *pointers);
+    const Type **pointers = (const Type **)arena_take(arena, type_count, sizeof *pointers);
     out->types = pointers;
     for (uint32_t i = 0; i < type_count; i++) {
         if (!read_named_type(&reader, &types[i])) {
