@@ -1,0 +1,13 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Elevator",
+  "result": "Swapped",
+  "entities": [
+    {"before": {"phase": 2, "timer_s": 0.75, "cooldown_s": 2.0},
+     "after": {"phase": 2, "wait_s": 0.75}},
+    {"before": {"phase": 9, "timer_s": 0.0, "cooldown_s": 2.0},
+     "after": {"phase": 0, "wait_s": 0.0}}
+  ],
+  "dropped": [{"field": "cooldown_s", "count": 2}]
+}

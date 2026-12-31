@@ -1,0 +1,11 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Lamp",
+  "result": "Swapped",
+  "entities": [
+    {"before": {"lit": true},
+     "after": {"glow": 0.75, "lit": true, "steps": [1, 2, 3]}}
+  ],
+  "dropped": []
+}

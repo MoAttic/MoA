@@ -55,6 +55,24 @@ include "package"; def tokens: [{"kind": "Word", "text": "use"}, {"kind": "Ident
 ["the host does not offer m@2"]
 ["the manifest asks for [] and the scripts use [\"m\"]"]
 
+# A Reload case has a second version of its script, and no other case has one.
+include "package"; def tokens: [{"kind": "Ident", "text": "entity"}, {"kind": "Ident", "text": "E"}, {"kind": "Mark", "text": "{"}]; {"schemas": {}, "manifest": {"requests": []}, "table": {"modules": []}, "tokens": {"a": tokens, "a.next": tokens}, "cases": {"a": .}} | ., del(.tokens["a.next"]), del(.cases.a.kind) | [package_errors]
+{"kind": "Reload", "entity": "E"}
+[]
+["the scripts are [\"a\"] and the cases [\"a\",\"a.next\"]"]
+["the scripts are [\"a\",\"a.next\"] and the cases [\"a\"]"]
+
+# A swap lists the new states and the dropped fields. A refusal has a code in their place.
+include "schema"; import "moa.case.1.schema" as $rules; ., (.result = "Refused"), (.result = "Refused" | .code = 5001 | del(.dropped, .entities[0].after)), (.code = 5001), del(.dropped), (.events = []), (.kind = "Run") | [schema_errors($rules[0])] | length
+{"schema": "moa.case/1", "kind": "Reload", "entity": "E", "result": "Swapped", "entities": [{"before": {}, "after": {}}], "dropped": [{"field": "a", "count": 1}]}
+0
+3
+0
+1
+1
+2
+5
+
 # An event of a module that the script does not use is named.
 include "package"; def tokens: [{"kind": "Ident", "text": "entity"}, {"kind": "Ident", "text": "E"}, {"kind": "Mark", "text": "{"}]; {"schemas": {}, "manifest": {"requests": []}, "table": {"modules": [{"name": "m", "version": 1, "structs": [], "events": [{"name": "hit", "params": []}], "functions": []}]}, "tokens": {"a": tokens}, "cases": {"a": .}} | [package_errors]
 {"entity": "E", "queries": {}, "events": [{"event": "hit", "args": [], "commands": []}]}

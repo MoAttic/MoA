@@ -1,5 +1,5 @@
 // The host side of a module: limits, grants, instances, events and commands.
-#include "values.h"
+#include "runtime.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -7,56 +7,9 @@
 enum { NO_NAME = 4001, NO_GRANT = 5004, BAD_USE = 4005 };
 
 typedef struct {
-    MoaQuery query;
-    MoaCommand command;
-    void *user;
-} Binding;
-
-typedef struct {
     const HostFunction *function;
     size_t first; // its first argument
 } QueuedCommand;
-
-struct MoaInstance {
-    MoaModule *module;
-    MoaEntity entity;
-    uint32_t kind; // the index of the entity declaration
-    bool stopped;
-    bool removed;
-    uint8_t *state;
-};
-
-struct MoaModule {
-    MoaRuntime *runtime;
-    MoaModule *next;
-    Arena arena;
-    Module code;
-    Machine machine;
-    uint8_t *whole; // the memory as it is before a handler
-};
-
-struct MoaRuntime {
-    MoaHost host;
-    Arena arena;
-    HostTable table;
-    const HostFunction **functions; // by id
-    const HostEvent **events;       // by id
-    Binding *bindings;              // by the id of a function
-    MoaModule *modules;
-    MoaInstance **instances; // by entity, then in the order they were attached
-    size_t instance_count;
-    size_t instance_room;
-    MoaValue *args; // of the host function that is called
-    uint64_t tick;
-    bool busy;
-    bool sweeps; // an instance was detached while a handler ran
-    Buffer scratch;
-    // The commands of the running handler. Bytes are offsets until the handler ends.
-    Buffer commands;
-    Buffer values;
-    Buffer bytes;
-    uint32_t command_count;
-};
 
 static void give_error(MoaError *error, const Problem *why) {
     if (error != nullptr) {
@@ -119,7 +72,7 @@ static void free_instance(MoaInstance *instance) {
     free(instance);
 }
 
-static void free_module(MoaModule *module) {
+void module_close(MoaModule *module) {
     free(module->machine.memory);
     free(module->whole);
     free(module->machine.slots);
@@ -138,13 +91,14 @@ void moa_runtime_free(MoaRuntime *runtime) {
     while (runtime->modules != nullptr) {
         MoaModule *module = runtime->modules;
         runtime->modules = module->next;
-        free_module(module);
+        module_close(module);
     }
     free((void *)runtime->instances);
     buffer_free(&runtime->scratch);
     buffer_free(&runtime->commands);
     buffer_free(&runtime->values);
     buffer_free(&runtime->bytes);
+    arena_free(&runtime->report);
     arena_free(&runtime->arena);
     free(runtime);
 }
@@ -388,18 +342,22 @@ static bool check_limits(const MoaLimits *limits, const Module *code, Problem *w
     return true;
 }
 
+void module_link(MoaModule *module) {
+    module->machine.module = &module->code;
+    module->machine.call = call_host;
+    module->machine.owner = module;
+}
+
 static bool take_memory(MoaModule *module, Problem *why) {
     Machine *machine = &module->machine;
     const Module *code = &module->code;
-    machine->module = code;
     machine->memory_size = (size_t)code->pages * WASM_PAGE_BYTES;
     machine->memory = calloc(machine->memory_size, 1);
     module->whole = calloc(machine->memory_size, 1);
     machine->slots = calloc((size_t)code->slots + 1, sizeof *machine->slots);
     machine->frames = calloc((size_t)code->calls + 1, sizeof *machine->frames);
     machine->dirty_low = SIZE_MAX;
-    machine->call = call_host;
-    machine->owner = module;
+    module_link(module);
     if (machine->memory == nullptr || module->whole == nullptr || machine->slots == nullptr ||
         machine->frames == nullptr) {
         return problem_set(why, NO_GRANT, "there is no memory for the module");
@@ -413,22 +371,30 @@ static bool take_memory(MoaModule *module, Problem *why) {
     return true;
 }
 
-MoaModule *moa_module_load(MoaRuntime *runtime, const void *wasm, size_t size, const char *const *grants,
-                           size_t grant_count, MoaError *error) {
-    Problem why = {};
+MoaModule *module_open(MoaRuntime *runtime, const void *wasm, size_t size, const char *const *grants,
+                       size_t grant_count, Problem *why) {
     MoaModule *module = calloc(1, sizeof *module);
     if (module == nullptr) {
-        (void)problem_set(&why, NO_GRANT, "there is no memory for the module");
-        give_error(error, &why);
+        (void)problem_set(why, NO_GRANT, "there is no memory for the module");
         return nullptr;
     }
     module->runtime = runtime;
     const Text bytes = text_copy(&module->arena, (Text){wasm, size});
-    if (!module_read(&module->arena, bytes, &runtime->table, &module->code, &why) ||
-        !check_grants(runtime, &module->code, grants, grant_count, &why) ||
-        !check_limits(&runtime->host.limits, &module->code, &why) || !take_memory(module, &why)) {
+    if (!module_read(&module->arena, bytes, &runtime->table, &module->code, why) ||
+        !check_grants(runtime, &module->code, grants, grant_count, why) ||
+        !check_limits(&runtime->host.limits, &module->code, why) || !take_memory(module, why)) {
+        module_close(module);
+        return nullptr;
+    }
+    return module;
+}
+
+MoaModule *moa_module_load(MoaRuntime *runtime, const void *wasm, size_t size, const char *const *grants,
+                           size_t grant_count, MoaError *error) {
+    Problem why = {};
+    MoaModule *module = module_open(runtime, wasm, size, grants, grant_count, &why);
+    if (module == nullptr) {
         give_error(error, &why);
-        free_module(module);
         return nullptr;
     }
     module->next = runtime->modules;
@@ -464,24 +430,28 @@ bool moa_module_free(MoaModule *module) {
         link = &(*link)->next;
     }
     *link = module->next;
-    free_module(module);
+    module_close(module);
     return true;
 }
 
-static MoaInstance *new_instance(MoaModule *module, uint32_t kind, MoaEntity entity) {
-    const LayoutEntity *layout = &module->code.layout.entities[kind];
-    MoaInstance *instance = calloc(1, sizeof *instance);
+uint8_t *state_new(const LayoutEntity *layout) {
     uint8_t *state = calloc((size_t)layout->size + 1, 1);
+    if (state != nullptr && layout->size > 0) {
+        memcpy(state, layout->initial, layout->size);
+        settle_fields(layout->fields, layout->field_count, layout->size, state);
+    }
+    return state;
+}
+
+static MoaInstance *new_instance(MoaModule *module, uint32_t kind, MoaEntity entity) {
+    MoaInstance *instance = calloc(1, sizeof *instance);
+    uint8_t *state = state_new(&module->code.layout.entities[kind]);
     if (instance == nullptr || state == nullptr) {
         free(instance);
         free(state);
         return nullptr;
     }
     *instance = (MoaInstance){.module = module, .entity = entity, .kind = kind, .state = state};
-    if (layout->size > 0) {
-        memcpy(state, layout->initial, layout->size);
-        settle_fields(layout->fields, layout->field_count, layout->size, state);
-    }
     return instance;
 }
 
@@ -550,7 +520,7 @@ static bool args_fit(const MoaRuntime *runtime, int event, const MoaValue *args,
     return true;
 }
 
-static void restore_memory(MoaModule *module) {
+void module_restore(MoaModule *module) {
     Machine *machine = &module->machine;
     if (machine->dirty_high > machine->dirty_low) {
         memcpy(machine->memory + machine->dirty_low, module->whole + machine->dirty_low,
@@ -618,11 +588,11 @@ static MoaOutcome run_handler(MoaInstance *instance, int event, const MoaValue *
         memcpy(instance->state, record, entity->size);
         settle_fields(entity->fields, entity->field_count, entity->size, instance->state);
         outcome.commands = runtime->command_count;
-        restore_memory(module);
+        module_restore(module);
         send_commands(runtime);
     } else {
         instance->stopped = true;
-        restore_memory(module);
+        module_restore(module);
         report_fault(instance, event, fault);
     }
     return outcome;

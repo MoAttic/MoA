@@ -1,0 +1,8 @@
+// Fields of the same type keep their values.
+entity Crane {
+    state {
+        height: f32 = 1.0
+        load: i32 = 0
+        moving: bool = false
+    }
+}

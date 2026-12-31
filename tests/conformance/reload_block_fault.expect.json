@@ -1,0 +1,11 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Mixer",
+  "result": "Refused",
+  "code": 5002,
+  "entities": [
+    {"before": {"parts": 4}},
+    {"before": {"parts": 0}}
+  ]
+}

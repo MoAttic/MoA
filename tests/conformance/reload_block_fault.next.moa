@@ -1,0 +1,8 @@
+// The block divides by 0 for the second entity. The first keeps its old state too.
+entity Mixer {
+    state { share: i32 = 0 }
+
+    migrate(parts: i32) {
+        self.share = 100 / parts
+    }
+}

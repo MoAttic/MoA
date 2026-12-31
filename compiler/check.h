@@ -32,6 +32,9 @@ typedef struct {
 // Writes a constant in its layout. The place is zero before.
 void value_write(const Value *value, uint8_t *to);
 
+// The state fields that a checked migrate block assigns on every path, by their index and rising.
+[[nodiscard]] const uint32_t *assigned_fields(Arena *arena, const Function *block, uint32_t *count);
+
 // Keeps the low bits of an integer type and extends them by its sign.
 [[nodiscard]] uint64_t wrap_integer(const Type *type, uint64_t bits);
 

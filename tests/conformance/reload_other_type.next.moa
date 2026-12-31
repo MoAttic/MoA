@@ -1,0 +1,7 @@
+// An f32 does not hold every f64, so the new field is unset and the reload is refused.
+entity Dial {
+    state {
+        turns: u32 = 0
+        angle: f32 = 0.0
+    }
+}

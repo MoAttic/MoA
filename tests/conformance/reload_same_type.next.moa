@@ -1,0 +1,8 @@
+// The fields stand in another order and have other initializers. Neither changes a live entity.
+entity Crane {
+    state {
+        moving: bool = false
+        load: i32 = 50
+        height: f32 = 9.0
+    }
+}

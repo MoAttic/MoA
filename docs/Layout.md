@@ -6,9 +6,9 @@ Each folder at the top has one purpose. `ci/build` fails when a folder is missin
 | --- | --- | --- |
 | `contract/` | What the compiler and the runtime share: host table, types, the Wasm module and its verifier | Complete for phase one |
 | `compiler/` | The MoA core: frontend, Wasm emitter and the `moa` command. The release backends come later | `moa check` and `moa build` |
-| `runtime/` | What a host links: interpreter, sandbox, state of entities. Hot reload comes later | Runs modules |
+| `runtime/` | What a host links: interpreter, sandbox, state of entities, hot reload | Runs and swaps modules |
 | `editors/` | One folder for each editor. `vscode/` is the Visual Studio Code extension | Colors, editing rules, JSON checks |
-| `schemas/` | JSON Schema files of the formats the parts share | Package, host table, `Run` case |
+| `schemas/` | JSON Schema files of the formats the parts share | Package, host table, `Run` and `Reload` case |
 | `prototypes/` | The examples: one MoA package of eight scripts, each with its expected case | Complete |
 | `tests/` | Unit tests of the compiler, the runtime, the grammar program and the check rules, and `conformance/` with cases | Running in `ci/build` |
 | `tools/` | Programs of the build: lint, grammar, extension build, checks of the examples and the extension | Running in `ci/build` |
@@ -37,6 +37,6 @@ Each folder at the top has one purpose. `ci/build` fails when a folder is missin
 
 ## Where new work goes
 
-- The conformance suite of [MoaConformance.md](specification/MoaConformance.md) goes to `tests/conformance/`, which is one MoA package with a case for each script.
+- The conformance suite of [MoaConformance.md](specification/MoaConformance.md) goes to `tests/conformance/`, which is one MoA package with a case for each script. The second version of a `Reload` case stands beside it as `name.next.moa`.
 - Unit tests of the compiler and the runtime go to `tests/`.
 - Another editor gets its own folder in `editors/`.

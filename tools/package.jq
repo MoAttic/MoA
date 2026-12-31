@@ -1,5 +1,6 @@
 # Checks one example package. The input is {schemas, manifest, table, tokens, cases}, where the
-# schemas stand by title and the tokens and cases by the name of their script.
+# schemas stand by title and the tokens and cases by the name of their script. The second version of
+# a script stands in name.next.moa and belongs to the Reload case of name.
 include "schema";
 
 # True when a JSON value can stand for a type of the host table.
@@ -63,8 +64,8 @@ def package_errors:
       | select($asked != $used) | "the manifest asks for \($asked) and the scripts use \($used)"
     ),
     (
-      select(($tokens | keys) != ($cases | keys))
-      | "the scripts are \($tokens | keys) and the cases \($cases | keys)"
+      ([$cases | to_entries[] | .key, (select(.value.kind == "Reload") | "\(.key).next")] | sort) as $wanted
+      | select(($tokens | keys) != $wanted) | "the scripts are \($tokens | keys) and the cases \($wanted)"
     ),
     (
       $cases | to_entries[] | .key as $name | .value as $case
@@ -73,14 +74,14 @@ def package_errors:
           ($case | named("case"; "moa.case/1")),
           ($case.entity | select(IN($tokens[$name] | declared_entities) | not) | "the script has no entity \(.)"),
           (
-            $case.queries | to_entries[] | . as {key: $query, value: $answer}
+            $case.queries // {} | to_entries[] | . as {key: $query, value: $answer}
             | call_errors("Query"; $functions; $query)
               // ($functions[$query] as $function
                   | select($answer | fits($function.returns; $function.structs) | not)
                   | "\($query) does not answer a \($function.returns)")
           ),
           (
-            $case.events[]
+            $case.events // [] | .[]
             | (.event as $event | [$events[] | select(.name == $event)][0]) as $event
             | (
                 if $event == null then "the host has no event \(.event)"

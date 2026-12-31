@@ -328,7 +328,8 @@ static uint32_t find_entry(ModuleReader *in, Text name, const TypeField *params,
     return wasm_signature_equal(&wanted, &module->functions[index].type) ? index + 1 : 0;
 }
 
-static bool link_entity(ModuleReader *in, const HostTable *table, const LayoutEntity *entity, uint32_t *handlers) {
+static bool link_entity(ModuleReader *in, const HostTable *table, const LayoutEntity *entity, uint32_t *handlers,
+                        uint32_t *migrations) {
     Arena *arena = in->common.arena;
     const int size = (int)entity->name.size;
     for (uint32_t i = 0; i < entity->handler_count; i++) {
@@ -348,11 +349,20 @@ static bool link_entity(ModuleReader *in, const HostTable *table, const LayoutEn
         handlers[known->id] = function;
         in->used_modules[host - table->modules] = true;
     }
+    // The host writes the arguments of a block behind the stack.
+    const Module *module = in->common.module;
+    const uint64_t args_at = (uint64_t)module->layout.stack_at + module->layout.stack_bytes;
     for (uint32_t i = 0; i < entity->migration_count; i++) {
+        const LayoutMigration *block = &entity->migrations[i];
         const Text name = text_format(arena, "%.*s.migrate_%u", size, entity->name.at, i);
-        if (find_entry(in, name, entity->migrations[i].params, entity->migrations[i].count) == 0) {
+        const uint32_t function = find_entry(in, name, block->params, block->count);
+        if (function == 0) {
             return fail(in, "a migrate block of moa.layout has no function");
         }
+        if (args_at + block->size > (uint64_t)module->pages * WASM_PAGE_BYTES) {
+            return fail(in, "the arguments of a migrate block do not fit the memory");
+        }
+        migrations[entity->first_migration + i] = function - 1;
     }
     return true;
 }
@@ -370,16 +380,18 @@ static bool link_exports(ModuleReader *in, const HostTable *table) {
     const uint64_t memory_bytes = (uint64_t)module->pages * WASM_PAGE_BYTES;
     uint32_t *handlers =
         arena_take(in->common.arena, (size_t)layout->entity_count * table->event_count + 1, sizeof *handlers);
+    uint32_t *migrations = arena_take(in->common.arena, (size_t)layout->migration_count + 1, sizeof *migrations);
     for (uint32_t i = 0; i < layout->entity_count; i++) {
         const LayoutEntity *entity = &layout->entities[i];
         if ((uint64_t)layout->record_at + entity->size > memory_bytes) {
             return fail(in, "a state does not fit the memory");
         }
-        if (!link_entity(in, table, entity, handlers + (size_t)i * table->event_count)) {
+        if (!link_entity(in, table, entity, handlers + (size_t)i * table->event_count, migrations)) {
             return false;
         }
     }
     module->handlers = handlers;
+    module->migrations = migrations;
     if ((uint64_t)layout->stack_at + layout->stack_bytes > memory_bytes) {
         return fail(in, "the stack does not fit the memory");
     }

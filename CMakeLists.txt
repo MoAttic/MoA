@@ -27,13 +27,14 @@ if(NOT MSVC)
 endif()
 
 # What a game links.
-add_library(moa_runtime STATIC runtime/machine.c runtime/runtime.c runtime/values.c)
+add_library(moa_runtime STATIC
+  runtime/digest.c runtime/machine.c runtime/reload.c runtime/runtime.c runtime/values.c)
 target_include_directories(moa_runtime PUBLIC runtime/include)
 target_link_libraries(moa_runtime PRIVATE moa_contract)
 
 add_library(moa_compiler STATIC
-  compiler/check.c compiler/check_body.c compiler/check_expr.c compiler/compile.c compiler/constant.c
-  compiler/emit.c compiler/helpers.c compiler/lexer.c compiler/parser.c compiler/write.c)
+  compiler/assigned.c compiler/check.c compiler/check_body.c compiler/check_expr.c compiler/compile.c
+  compiler/constant.c compiler/emit.c compiler/helpers.c compiler/lexer.c compiler/parser.c compiler/write.c)
 target_include_directories(moa_compiler PUBLIC compiler)
 target_link_libraries(moa_compiler PUBLIC moa_contract)
 add_executable(moa compiler/main.c)
@@ -59,6 +60,8 @@ add_executable(compiler_test tests/compiler_test.c)
 target_link_libraries(compiler_test PRIVATE moa_compiler)
 add_executable(runtime_test tests/runtime_test.c)
 target_link_libraries(runtime_test PRIVATE moa_compiler moa_runtime)
+add_executable(reload_test tests/reload_test.c)
+target_link_libraries(reload_test PRIVATE moa_compiler moa_runtime)
 add_executable(level_test tests/level_test.c)
 target_link_libraries(level_test PRIVATE moa_runtime)
 
@@ -88,6 +91,7 @@ enable_testing()
 add_test(NAME grammar COMMAND grammar_test ${MOA_PAGE})
 add_test(NAME compiler COMMAND compiler_test)
 add_test(NAME runtime COMMAND runtime_test)
+add_test(NAME reload COMMAND reload_test)
 add_test(NAME cases COMMAND case_test ${PROJECT_SOURCE_DIR}/prototypes ${PROJECT_SOURCE_DIR}/tests/conformance)
 # The runtime alone, without a compiler, as a released game links it.
 add_test(NAME level COMMAND level_test ${PROJECT_SOURCE_DIR}/prototypes/moa.capabilities.json ${MOA_MODULES})

@@ -1,0 +1,11 @@
+// A struct and an array keep their values when the new type has the same shape.
+enum Mark: u8 { Free, Taken }
+
+struct Slot { mark: Mark, weight: f32 }
+
+entity Rack {
+    state {
+        slots: [Slot; 2] = [Slot(mark: Mark::Free, weight: 0.0); 2]
+        limits: [i32; 3] = [0; 3]
+    }
+}

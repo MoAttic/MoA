@@ -1,0 +1,8 @@
+// A field that the old version does not have starts at its initializer.
+entity Lamp {
+    state {
+        glow: f32 = 0.75
+        lit: bool = false
+        steps: [u8; 3] = [1, 2, 3]
+    }
+}

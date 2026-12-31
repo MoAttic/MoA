@@ -1,0 +1,13 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Fan",
+  "result": "Swapped",
+  "entities": [
+    {"before": {"speed": 1.5, "cooldown_s": 2.0, "turns": 3},
+     "after": {"turns": 3}},
+    {"before": {"speed": 0.0, "cooldown_s": 0.0, "turns": 4},
+     "after": {"turns": 4}}
+  ],
+  "dropped": [{"field": "speed", "count": 2}, {"field": "cooldown_s", "count": 2}]
+}

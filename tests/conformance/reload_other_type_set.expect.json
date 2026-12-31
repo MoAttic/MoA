@@ -1,0 +1,13 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Dial",
+  "result": "Swapped",
+  "entities": [
+    {"before": {"turns": 2, "angle": 0.5},
+     "after": {"turns": 2, "angle": 0.5}},
+    {"before": {"turns": 3, "angle": 1000.0},
+     "after": {"turns": 3, "angle": 360.0}}
+  ],
+  "dropped": []
+}

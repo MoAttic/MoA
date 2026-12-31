@@ -1,0 +1,10 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Vent",
+  "result": "Refused",
+  "code": 5003,
+  "entities": [
+    {"before": {"open": true}}
+  ]
+}

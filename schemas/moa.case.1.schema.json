@@ -1,13 +1,13 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "moa.case/1",
-  "description": "What a script does after each event",
+  "description": "The expected behavior of a script",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "kind", "entity", "queries", "events"],
+  "required": ["schema", "kind", "entity"],
   "properties": {
     "schema": { "const": "moa.case/1" },
-    "kind": { "description": "The specification gives the form of a Run case only", "const": "Run" },
+    "kind": { "description": "The specification gives the form of these two kinds", "enum": ["Run", "Reload"] },
     "entity": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
     "queries": {
       "type": "object",
@@ -32,6 +32,53 @@
           "fuel": { "type": "integer", "minimum": 0 }
         }
       }
+    },
+    "result": { "description": "How the reload ends", "enum": ["Swapped", "Refused"] },
+    "code": { "description": "The code of a refusal", "type": "integer", "minimum": 4001 },
+    "entities": {
+      "description": "The live entities of the reload",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["before"],
+        "properties": {
+          "before": { "type": "object" },
+          "after": { "type": "object" }
+        }
+      }
+    },
+    "dropped": {
+      "description": "The fields that the report names as dropped",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "count"],
+        "properties": {
+          "field": { "type": "string", "minLength": 1 },
+          "count": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  },
+  "if": { "properties": { "kind": { "const": "Run" } } },
+  "then": {
+    "required": ["queries", "events"],
+    "properties": { "result": false, "code": false, "entities": false, "dropped": false }
+  },
+  "else": {
+    "required": ["result", "entities"],
+    "properties": { "queries": false, "events": false },
+    "if": { "properties": { "result": { "const": "Swapped" } } },
+    "then": {
+      "required": ["dropped"],
+      "properties": { "code": false, "entities": { "items": { "required": ["after"] } } }
+    },
+    "else": {
+      "required": ["code"],
+      "properties": { "dropped": false, "entities": { "items": { "properties": { "after": false } } } }
     }
   },
   "definitions": {

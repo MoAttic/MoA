@@ -1,0 +1,8 @@
+// The elevator of the reload page before its change.
+entity Elevator {
+    state {
+        phase: u8 = 0
+        timer_s: f32 = 0.0
+        cooldown_s: f32 = 2.0
+    }
+}

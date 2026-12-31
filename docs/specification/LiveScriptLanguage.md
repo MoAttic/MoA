@@ -2,7 +2,7 @@
 
 MoA is a small, sandboxed language for game behavior. A saved `.moa` file changes a running game at the next tick. The same file compiles to native code for a release.
 
-Status: the compiler makes Wasm modules and the C runtime runs them. Hot reload, the release backends and the language server are not built. The extension colors files and checks package files. MUST, MUST NOT and MAY have their RFC 2119 meaning on every MoA page.
+Status: the compiler makes Wasm modules and the C runtime runs them and swaps them with their state. The reload endpoint, the release backends and the language server are not built. The extension colors files and checks package files. MUST, MUST NOT and MAY have their RFC 2119 meaning on every MoA page.
 
 ## Pages
 
@@ -33,7 +33,7 @@ The pages also hold choices the design left to the specification, such as line e
 | LanguageSpec | `docs/specification/`, `schemas/`, `tests/` | These pages and the conformance suite | Every other part |
 | LanguageContract | `contract/` | Host table, types, module reader and verifier | Frontend and runtime |
 | LanguageFrontend | `compiler/` | Lexer, parser, AST, type checker, Wasm emitter | Editor, runtime, backend |
-| LanguageRuntime | `runtime/` | Interpreter, state of entities. Later the swap and the state migration | A host |
+| LanguageRuntime | `runtime/` | Interpreter, state of entities, the swap and the state migration | A host |
 | LanguageBackend | `compiler/` | LLVM or WAMR AOT build of the same Wasm | A host in release |
 | LanguageSandbox | `runtime/` | Capability table, limits, fault records | Runtime and backend |
 | LanguageEditor | `editors/vscode/` | Visual Studio Code extension and LSP client | People who write `.moa` |

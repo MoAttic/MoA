@@ -1,0 +1,6 @@
+// The drone of reload_variant_gone.
+enum Mode: u8 { Idle, Circle, Dive }
+
+entity Drone {
+    state { mode: Mode = Mode::Idle }
+}

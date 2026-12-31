@@ -1,0 +1,4 @@
+// A field that the new version does not have is dropped, and the report names it.
+entity Fan {
+    state { turns: u32 = 0 }
+}

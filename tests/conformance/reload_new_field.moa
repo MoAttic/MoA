@@ -1,0 +1,4 @@
+// A lamp that gets a new field.
+entity Lamp {
+    state { lit: bool = false }
+}

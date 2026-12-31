@@ -317,7 +317,9 @@ static LayoutEntity describe_entity(const Writer *to, const EntityDecl *entity) 
             for (const Param *param = function->params; param != nullptr; param = param->next) {
                 fields[params++] = (TypeField){.name = param->name, .type = param->local.type};
             }
-            migrations[out.migration_count++] = (LayoutMigration){fields, params};
+            LayoutMigration *block = &migrations[out.migration_count++];
+            *block = (LayoutMigration){.params = fields, .count = params};
+            block->assigned = assigned_fields(to->arena, function, &block->assigned_count);
         }
     }
     return out;
@@ -340,14 +342,13 @@ static bool describe(const Writer *to, Layout *out, uint32_t *migration_bytes) {
     for (const EntityDecl *entity = program->file.entities; entity != nullptr; entity = entity->next) {
         entities[next] = describe_entity(to, entity);
         for (uint32_t i = 0; i < entities[next].migration_count; i++) {
-            uint32_t size = 0;
             uint32_t align = 0;
-            // The fields came from describe_entity, which made them for this module alone.
-            TypeField *fields = (TypeField *)entities[next].migrations[i].params;
-            if (!type_lay_fields(fields, entities[next].migrations[i].count, &size, &align)) {
+            // The blocks came from describe_entity, which made them for this module alone.
+            LayoutMigration *block = (LayoutMigration *)&entities[next].migrations[i];
+            if (!type_lay_fields((TypeField *)block->params, block->count, &block->size, &align)) {
                 return false;
             }
-            *migration_bytes = size > *migration_bytes ? size : *migration_bytes;
+            *migration_bytes = block->size > *migration_bytes ? block->size : *migration_bytes;
         }
         next++;
     }

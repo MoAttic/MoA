@@ -1,0 +1,14 @@
+// The block takes the number of an enum value whose variant is gone. The other entity keeps its own.
+enum Mode: u8 { Dive, Idle }
+
+entity Drone {
+    state {
+        mode: Mode = Mode::Idle
+        lost: u8 = 0
+    }
+
+    migrate(mode: u8) {
+        self.mode = Mode::Idle
+        self.lost = mode
+    }
+}

@@ -1,10 +1,11 @@
 # Runtime
 
-This folder is the C library that a host links to run MoA modules. It holds an interpreter, the sandbox and the state of each entity. It has no third party code. Hot reload is not built.
+This folder is the C library that a host links to run MoA modules. It holds an interpreter, the sandbox, the state of each entity and hot reload. It has no third party code.
 
 - [moa.h](include/moa.h) is the whole interface, for C and C++.
 - [MoaSandbox.md](../docs/specification/MoaSandbox.md) defines the host table, the limits and fuel.
 - [MoaModule.md](../docs/specification/MoaModule.md) defines the modules it takes.
+- [MoaHotReload.md](../docs/specification/MoaHotReload.md) defines what a reload keeps and when it is refused.
 
 ## Link it
 
@@ -35,6 +36,17 @@ moa_send_all(runtime, moa_event(runtime, "engine::entity@1", "tick"), &dt, 1);
 ```
 
 [level_test.c](../tests/level_test.c) is a whole host with a trigger zone, a lift and a weapon.
+
+## Reload
+
+```c
+MoaReload report = moa_module_reload(lift, wasm, wasm_size, grants, 2, MOA_SESSION_LOCAL);
+if (report.result == MOA_REFUSED) {
+    log_refusal(report.error.code, report.error.text, report.line);
+}
+```
+
+Call it between two ticks. The module and its instances keep their pointers, and a refusal changes nothing. A host in a networked match or a replay says so in the last argument and gets `MOA5006`.
 
 ## Rules for a host
 

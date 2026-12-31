@@ -1,0 +1,6 @@
+// The variants have other numbers, another integer type and another enum name.
+enum GatePhase: i16 { Open = -300, Closing, Closed = 5, Opening }
+
+entity Gate {
+    state { phase: GatePhase = GatePhase::Closing }
+}

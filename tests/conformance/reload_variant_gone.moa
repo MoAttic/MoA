@@ -1,0 +1,6 @@
+// A drone with a variant that the new version does not have.
+enum Mode: u8 { Idle, Circle, Dive }
+
+entity Drone {
+    state { mode: Mode = Mode::Idle }
+}

@@ -1,5 +1,6 @@
-// Compiles every script of a package and runs its Run case. State, commands and fuel must agree
-// with the case after each event, with every bit of a float.
+// Compiles every script of a package and runs its case. After each event of a Run case the state,
+// the commands and the fuel must agree with it, with every bit of a float. A Reload case swaps
+// name.moa for name.next.moa, and each entity must have the listed state or its old one.
 //
 //   case_test <package>...
 #include "compiler.h"
@@ -256,23 +257,37 @@ static void run_event(Case *owner, MoaRuntime *runtime, MoaInstance *instance, c
     }
 }
 
-static void run_case(Case *owner, Text table_text, const Package *package, Text wasm) {
-    Module module = {};
+// The entity of the case in a module, or null with a failure.
+static const LayoutEntity *read_layout(Case *owner, const Package *package, Text wasm) {
+    Module *module = arena_take(owner->arena, 1, sizeof *module);
     Problem why = {};
-    MoaError error = {};
-    if (!module_read(owner->arena, wasm, package->table, &module, &why)) {
+    if (!module_read(owner->arena, wasm, package->table, module, &why)) {
         fail(owner, "the module is refused:", text_of(why.text));
-        return;
+        return nullptr;
     }
-    const Text entity_name = json_get(owner->root, "entity")->text;
-    const LayoutEntity *entity = nullptr;
-    for (uint32_t i = 0; i < module.layout.entity_count; i++) {
-        entity = text_equal(module.layout.entities[i].name, entity_name) ? &module.layout.entities[i] : entity;
+    const Text name = json_get(owner->root, "entity")->text;
+    for (uint32_t i = 0; i < module->layout.entity_count; i++) {
+        if (text_equal(module->layout.entities[i].name, name)) {
+            return &module->layout.entities[i];
+        }
     }
+    fail(owner, "the module has no entity", name);
+    return nullptr;
+}
+
+static const char *const *list_grants(const Case *owner, const Package *package) {
     const char **grants = (const char **)arena_take(owner->arena, package->request_count, sizeof *grants);
     for (size_t i = 0; i < package->request_count; i++) {
         grants[i] = package->requests[i]->versioned.at;
     }
+    return grants;
+}
+
+static void run_case(Case *owner, Text table_text, const Package *package, Text wasm) {
+    MoaError error = {};
+    const Text entity_name = json_get(owner->root, "entity")->text;
+    const LayoutEntity *entity = read_layout(owner, package, wasm);
+    const char *const *grants = list_grants(owner, package);
     MoaRuntime *runtime = new_host(owner, table_text, package->table);
     MoaModule *loaded = runtime == nullptr
                             ? nullptr
@@ -294,6 +309,76 @@ static void run_case(Case *owner, Text table_text, const Package *package, Text 
         }
         run_event(owner, runtime, instance, event, entry);
         check_state(owner, entity, instance, json_get(entry, "state"));
+    }
+    moa_runtime_free(runtime);
+}
+
+// Attaches an entity with each listed state. Entity 1 is the first.
+static MoaInstance **attach_all(Case *owner, MoaModule *module, const LayoutEntity *entity, const Json *entries) {
+    const Type whole = {
+        .kind = TYPE_STRUCT, .size = entity->size, .fields = entity->fields, .count = entity->field_count};
+    const char *name = text_copy(owner->arena, entity->name).at;
+    MoaInstance **out = (MoaInstance **)arena_take(owner->arena, entries->count, sizeof *out);
+    size_t next = 0;
+    for (const Json *entry = entries->first; entry != nullptr; entry = entry->next) {
+        MoaError error = {};
+        uint8_t *state = arena_take(owner->arena, entity->size, 1);
+        out[next] = moa_attach(module, name, next + 1, &error);
+        if (out[next] == nullptr || !put_json(&whole, json_get(entry, "before"), state) ||
+            !moa_state_restore(out[next], state, entity->size, false)) {
+            fail(owner, "the case does not list the old state of", entity->name);
+            return nullptr;
+        }
+        next++;
+    }
+    return out;
+}
+
+static void check_dropped(Case *owner, const MoaReload *report, const Json *wanted) {
+    size_t next = 0;
+    for (const Json *entry = wanted->first; entry != nullptr; entry = entry->next) {
+        const Text field = json_get(entry, "field")->text;
+        if (next >= report->dropped_count || !text_is(field, report->dropped[next].field) ||
+            report->dropped[next].count != (size_t)json_get(entry, "count")->integer) {
+            fail(owner, "the report does not name the dropped field", field);
+        }
+        next++;
+    }
+    for (; next < report->dropped_count; next++) {
+        fail(owner, "the case does not list the dropped field", text_of(report->dropped[next].field));
+    }
+}
+
+static void run_reload(Case *owner, Text table_text, const Package *package, Text first, Text second) {
+    MoaError error = {};
+    const bool swaps = text_is(json_get(owner->root, "result")->text, "Swapped");
+    const Json *entries = json_get(owner->root, "entities");
+    const LayoutEntity *old = read_layout(owner, package, first);
+    const LayoutEntity *now = swaps ? read_layout(owner, package, second) : old;
+    const char *const *grants = list_grants(owner, package);
+    MoaRuntime *runtime = old == nullptr || now == nullptr ? nullptr : new_host(owner, table_text, package->table);
+    MoaModule *module = runtime == nullptr
+                            ? nullptr
+                            : moa_module_load(runtime, first.at, first.size, grants, package->request_count, &error);
+    MoaInstance **instances = module == nullptr ? nullptr : attach_all(owner, module, old, entries);
+    if (instances == nullptr) {
+        fail(owner, "nothing runs:", text_of(error.text));
+        moa_runtime_free(runtime);
+        return;
+    }
+    const MoaReload report =
+        moa_module_reload(module, second.at, second.size, grants, package->request_count, MOA_SESSION_LOCAL);
+    const int64_t code = swaps ? 0 : json_get(owner->root, "code")->integer;
+    if ((report.result == MOA_SWAPPED) != swaps || report.error.code != code || report.entities != entries->count) {
+        fail(owner, "another end of the reload:", text_of(report.error.text));
+    } else {
+        for (const Json *entry = entries->first; entry != nullptr; entry = entry->next) {
+            check_state(owner, now, instances[owner->event], json_get(entry, swaps ? "after" : "before"));
+            owner->event++;
+        }
+        if (swaps) {
+            check_dropped(owner, &report, json_get(owner->root, "dropped"));
+        }
     }
     moa_runtime_free(runtime);
 }
@@ -326,12 +411,25 @@ static int run_file(const char *folder, Text name, Text table_text, const Packag
     if (owner.root == nullptr) {
         fail(&owner, "the case is not valid:", text_of(why.text));
     } else if (compile_twice(&owner, source, package, &wasm)) {
-        run_case(&owner, table_text, package, wasm);
+        if (text_is(json_get(owner.root, "kind")->text, "Reload")) {
+            const Text next = read_text_file(&arena, text_format(&arena, "%s/%s.next.moa", folder, owner.name).at);
+            Text second = {};
+            if (compile_twice(&owner, next, package, &second)) {
+                run_reload(&owner, table_text, package, wasm, second);
+            }
+        } else {
+            run_case(&owner, table_text, package, wasm);
+        }
     }
-    (void)printf("case_test: %s/%s: %zu events, %zu bytes of wasm, %d failures\n", folder, owner.name, owner.event,
-                 wasm.size, owner.failures);
+    (void)printf("case_test: %s/%s: %zu events or entities, %zu bytes of wasm, %d failures\n", folder, owner.name,
+                 owner.event, wasm.size, owner.failures);
     arena_free(&arena);
     return owner.failures;
+}
+
+static bool ends_with(Text name, const char *end) {
+    const Text wanted = text_of(end);
+    return name.size > wanted.size && memcmp(name.at + name.size - wanted.size, wanted.at, wanted.size) == 0;
 }
 
 static int run_package(const char *folder, int *cases) {
@@ -351,7 +449,8 @@ static int run_package(const char *folder, int *cases) {
         // NOLINTNEXTLINE(concurrency-mt-unsafe)
         for (const struct dirent *entry = readdir(entries); entry != nullptr; entry = readdir(entries)) {
             const Text name = text_of(entry->d_name);
-            if (name.size > 4 && strcmp(name.at + name.size - 4, ".moa") == 0) {
+            // The second version of a file belongs to the case of the first.
+            if (ends_with(name, ".moa") && !ends_with(name, ".next.moa")) {
                 failures += run_file(folder, (Text){name.at, name.size - 4}, table_text, &package);
                 *cases += 1;
             }

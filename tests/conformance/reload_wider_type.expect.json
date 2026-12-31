@@ -1,0 +1,11 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Meter",
+  "result": "Swapped",
+  "entities": [
+    {"before": {"small": 255, "low": -32768, "count": 65535, "step": -128, "total": 4294967295, "rate": 0.5},
+     "after": {"small": 255, "low": -32768, "count": 65535, "step": -128.0, "total": 4294967295.0, "rate": 0.5}}
+  ],
+  "dropped": []
+}

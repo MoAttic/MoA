@@ -124,6 +124,40 @@ typedef struct MoaOutcome {
     uint32_t commands;
 } MoaOutcome;
 
+/* What the host runs. State that others hold too, or that a record holds, cannot change its rules. */
+typedef enum MoaSession {
+    MOA_SESSION_LOCAL,
+    MOA_SESSION_NETWORKED, /* a networked match, refused with 5006 */
+    MOA_SESSION_REPLAY     /* a replay, refused with 5006 */
+} MoaSession;
+
+typedef enum MoaReloadResult {
+    MOA_REFUSED, /* the old module goes on with its state unchanged */
+    MOA_SWAPPED
+} MoaReloadResult;
+
+/* A state field that the new module does not have and no migrate block took. */
+typedef struct MoaDropped {
+    const char *behavior;
+    const char *field;
+    size_t count; /* of the instances that lost it */
+} MoaDropped;
+
+/* The record of docs/specification/MoaHotReload.md without the name of the file. */
+typedef struct MoaReload {
+    MoaReloadResult result;
+    MoaError error; /* code 0 and no text after a swap */
+    uint32_t line;  /* where a migrate block of the new file faulted, or 0 */
+    uint64_t tick;
+    char digest[65];           /* SHA-256 of the new module, in hexadecimal */
+    size_t entities;           /* instances of the module */
+    const MoaDropped *dropped; /* valid until the next reload in this runtime */
+    size_t dropped_count;
+    uint64_t verify_us; /* the measured time of each step, in microseconds */
+    uint64_t migrate_us;
+    uint64_t swap_us;
+} MoaReload;
+
 /* Reads moa.capabilities.json. Gives null and an error when the table or a limit is not valid. */
 MoaRuntime *moa_runtime_new(const MoaHost *host, const char *table, size_t size, MoaError *error);
 void moa_runtime_free(MoaRuntime *runtime);
@@ -145,6 +179,14 @@ int moa_event(const MoaRuntime *runtime, const char *module, const char *name);
  * "engine::sound@1". A function it imports must be bound before. */
 MoaModule *moa_module_load(MoaRuntime *runtime, const void *wasm, size_t size, const char *const *grants,
                            size_t grant_count, MoaError *error);
+
+/* Puts a new version of a file in the place of a module, between two ticks. The module and its
+ * instances keep their pointers. Each instance keeps its state by the rules of
+ * docs/specification/MoaHotReload.md, and one that had faulted gets events again. A refusal changes
+ * nothing. The grants are those of moa_module_load. After a swap, bytes that moa_state gave and the
+ * names in a MoaFault are gone. While a handler or a command runs, a reload is refused with 4005. */
+MoaReload moa_module_reload(MoaModule *module, const void *wasm, size_t size, const char *const *grants,
+                            size_t grant_count, MoaSession session);
 
 /* Frees a module and detaches all its instances. False while a handler runs. */
 bool moa_module_free(MoaModule *module);

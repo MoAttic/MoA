@@ -1,0 +1,10 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Dial",
+  "result": "Refused",
+  "code": 5001,
+  "entities": [
+    {"before": {"turns": 2, "angle": 0.5}}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Drone",
+  "result": "Refused",
+  "code": 5001,
+  "entities": [
+    {"before": {"mode": 2}},
+    {"before": {"mode": 1}}
+  ]
+}

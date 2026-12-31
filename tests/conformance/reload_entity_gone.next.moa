@@ -1,0 +1,4 @@
+// The live entity has nothing to run here.
+entity Duct {
+    state { open: bool = false }
+}

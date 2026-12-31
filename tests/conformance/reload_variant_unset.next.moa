@@ -1,0 +1,6 @@
+// One entity has the variant that is gone, and no block takes it. Both entities stay as they are.
+enum Mode: u8 { Dive, Idle }
+
+entity Drone {
+    state { mode: Mode = Mode::Idle }
+}

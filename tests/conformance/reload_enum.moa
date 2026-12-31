@@ -1,0 +1,6 @@
+// An enum keeps its variant by name.
+enum Phase: u8 { Closed, Opening, Open }
+
+entity Gate {
+    state { phase: Phase = Phase::Closed }
+}

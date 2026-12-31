@@ -1,0 +1,11 @@
+// Numbers that go to a type which holds every old value.
+entity Meter {
+    state {
+        small: u8 = 0
+        low: i16 = 0
+        count: u16 = 0
+        step: i8 = 0
+        total: u32 = 0
+        rate: f32 = 0.0
+    }
+}

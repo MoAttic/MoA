@@ -1,0 +1,11 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Crane",
+  "result": "Swapped",
+  "entities": [
+    {"before": {"height": 3.25, "load": -7, "moving": true},
+     "after": {"moving": true, "load": -7, "height": 3.25}}
+  ],
+  "dropped": []
+}

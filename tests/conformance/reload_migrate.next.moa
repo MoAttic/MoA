@@ -1,0 +1,27 @@
+// One block renames timer_s, one turns the number into an enum, and cooldown_s has no block.
+enum Phase: u8 { Down, Rising, Waiting, Falling }
+
+entity Elevator {
+    state {
+        phase: Phase = Phase::Down
+        wait_s: f32 = 0.0
+    }
+
+    migrate(timer_s: f32) {
+        self.wait_s = timer_s
+    }
+
+    migrate(phase: u8) {
+        match phase {
+            1 { self.phase = Phase::Rising }
+            2 { self.phase = Phase::Waiting }
+            3 { self.phase = Phase::Falling }
+            else { self.phase = Phase::Down }
+        }
+    }
+
+    // The first block took this field, so the last one never runs.
+    migrate(timer_s: f32, cooldown_s: f32) {
+        self.wait_s = timer_s + cooldown_s
+    }
+}

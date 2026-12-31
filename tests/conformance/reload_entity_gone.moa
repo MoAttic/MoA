@@ -1,0 +1,4 @@
+// A vent that the new version does not have.
+entity Vent {
+    state { open: bool = false }
+}

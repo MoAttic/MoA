@@ -19,14 +19,14 @@ A type is one byte. `enum` and `struct` add the index of an entry in `moa.layout
 
 ## moa.layout
 
-1. The byte 1, the version of this section.
+1. The byte 2, the version of this section.
 2. The address of the state record, the address of the stack and the bytes of the deepest stack.
 3. A list of types. A type uses only those before it.
    - An enum is the byte 14, its name, the byte of its integer type and a list of variants. A variant is a name and a signed value.
    - A struct is the byte 15, its name and a list of fields.
 4. A list of entities. Each has its name, the list of its state fields, the bytes of a new state as a text, its handlers and its `migrate` blocks.
    - A handler is the module of the host with its version, such as `engine::entity@1`, and the event.
-   - A `migrate` block is the list of its parameters, laid out as fields.
+   - A `migrate` block is the list of its parameters, laid out as fields, and the list of the state fields it assigns on every path. Each of these is an index into the state fields, in rising order.
 
 A field is a name, a type and an offset. The offsets follow the C alignment rule in source order. A reader refuses any other offset.
 

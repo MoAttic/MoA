@@ -31,14 +31,15 @@ The host compares the layout of the running module with the new one. Fields matc
 | Same type | Same type | Value kept |
 | Integer or `f32` | A type that holds every old value | Value converted |
 | Enum | Enum that has a variant of the same name | Variant kept by name |
-| Struct or array | The same shape, field by field | Value kept |
+| Struct or array | The same shape, field by field | Value kept, and an enum in it by name |
 | None | Any | The initializer of the source |
 | Any | None | Left over |
 | Any | Any other type | Left over, and the new field is unset |
 
 - Order in the source does not matter. A moved field keeps its value.
 - A changed initializer does not change a live entity. It applies to entities attached later.
-- An enum value whose variant is gone is left over for that entity.
+- An enum value whose variant is gone is left over for that entity. In a struct or an array it leaves the whole field over.
+- The same shape means the same field names, types and counts in the same order. Names of enums and structs do not count.
 
 ## Migrate blocks
 
@@ -73,6 +74,8 @@ entity Elevator {
 - Blocks are tried once each, in source order.
 - A parameter MAY have the name of a state field. The field is always written with `self`, so the two do not clash.
 - A block reads and writes `self` fields. It MUST NOT call a host function, so it cannot touch the world.
+- A block that reads an unset field finds its initializer.
+- An assignment counts when it writes the whole field with `=` in the block itself. One in a function that the block calls does not count.
 - A block has the fuel of one event. A fault refuses the reload.
 - A block stays harmless once no layout with the old fields is left. Delete it after the last save file that needs it.
 
@@ -88,6 +91,8 @@ The host refuses a reload in these cases and keeps the old module:
 | `MOA5004` | The module asks for a grant or passes a limit of the host |
 | `MOA5005` | The verifier refused the module |
 | `MOA5006` | The host is in a networked match or plays a replay |
+
+A module that does not fit the host table is refused with the code of a load, such as `MOA4003`. A reload while a handler runs is refused with `MOA4005`.
 
 A field that is left over at the end and has no new field of its name is dropped. The report names each dropped field and the number of entities, so a renamed field without a block shows at once.
 
@@ -121,3 +126,5 @@ Each reload ends in one record for the editor and the log:
 ```
 
 `result` is `Swapped`, `Refused` or `Replaced`. `Replaced` means a newer save took its place. The timings hold measured microseconds.
+
+`moa_module_reload` in [moa.h](../../runtime/include/moa.h) does steps 3 to 7 in one call at a tick boundary and gives this record as a C struct. The host adds the name of the file. The interpreter compiles nothing, so `compile` is 0. A host that drops a save which still waits writes the `Replaced` record itself.

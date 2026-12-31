@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The grammar parses each example of the pages, of prototypes/ and of tests/conformance/, and each
-# of these packages agrees with its manifest, its host table and its cases.
+# of these packages agrees with its manifest, its host table and its cases. The second version of a
+# script, name.next.moa, counts as a script of its own.
 #
 #   tools/check_examples.sh <moa_grammar>
 set -euo pipefail

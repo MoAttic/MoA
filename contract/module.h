@@ -213,8 +213,11 @@ typedef struct {
 } LayoutHandler;
 
 typedef struct {
-    const TypeField *params;
+    const TypeField *params; // laid out as the fields of a struct
     uint32_t count;
+    uint32_t size;
+    const uint32_t *assigned; // the state fields that it assigns on every path, by index and rising
+    uint32_t assigned_count;
 } LayoutMigration;
 
 typedef struct {
@@ -227,6 +230,7 @@ typedef struct {
     uint32_t handler_count;
     const LayoutMigration *migrations;
     uint32_t migration_count;
+    uint32_t first_migration; // how many blocks the entities before it have, set by layout_read
 } LayoutEntity;
 
 typedef struct {
@@ -237,6 +241,7 @@ typedef struct {
     uint32_t type_count;
     const LayoutEntity *entities;
     uint32_t entity_count;
+    uint32_t migration_count; // of all entities, set by layout_read
 } Layout;
 
 typedef struct {
@@ -287,9 +292,10 @@ typedef struct {
     Layout layout;
     const LineEntry *lines;
     uint32_t line_count;
-    const uint32_t *handlers; // entity * events of the table + event. The function plus 1, or 0
-    const bool *used_modules; // by the index in the table
-    uint32_t slots;           // the most that a handler needs
+    const uint32_t *handlers;   // entity * events of the table + event. The function plus 1, or 0
+    const uint32_t *migrations; // the function of each migrate block, by first_migration
+    const bool *used_modules;   // by the index in the table
+    uint32_t slots;             // the most that a function needs
     uint32_t calls;
 } Module;
 

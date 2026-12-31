@@ -1,0 +1,4 @@
+// Two mixers, of which one makes the new block fault.
+entity Mixer {
+    state { parts: i32 = 1 }
+}

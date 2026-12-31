@@ -1,0 +1,15 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Gate",
+  "result": "Swapped",
+  "entities": [
+    {"before": {"phase": 0},
+     "after": {"phase": 5}},
+    {"before": {"phase": 1},
+     "after": {"phase": 6}},
+    {"before": {"phase": 2},
+     "after": {"phase": -300}}
+  ],
+  "dropped": []
+}

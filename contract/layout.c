@@ -1,7 +1,7 @@
 // The custom sections moa.layout, moa.imports and moa.lines.
 #include "module.h"
 
-enum { LAYOUT_VERSION = 1, MAX_TYPE_DEPTH = 32, MAX_ENTITIES = 1024, BAD_MODULE = 5005 };
+enum { LAYOUT_VERSION = 2, MAX_TYPE_DEPTH = 32, MAX_ENTITIES = 1024, BAD_MODULE = 5005 };
 
 static void write_type(Bytes *out, const Layout *layout, const Type *type) {
     bytes_byte(out, (unsigned)type->kind);
@@ -63,7 +63,12 @@ void layout_write(Bytes *out, const Layout *layout) {
         }
         bytes_unsigned(out, entity->migration_count);
         for (uint32_t j = 0; j < entity->migration_count; j++) {
-            write_fields(out, layout, entity->migrations[j].params, entity->migrations[j].count);
+            const LayoutMigration *block = &entity->migrations[j];
+            write_fields(out, layout, block->params, block->count);
+            bytes_unsigned(out, block->assigned_count);
+            for (uint32_t k = 0; k < block->assigned_count; k++) {
+                bytes_unsigned(out, block->assigned[k]);
+            }
         }
     }
 }
@@ -174,6 +179,22 @@ static bool read_named_type(LayoutReader *reader, Type *type) {
     return !reader->in.failed || fail(reader, "an enum is malformed");
 }
 
+static bool read_migration(LayoutReader *reader, uint32_t field_count, LayoutMigration *block) {
+    uint32_t align = 1;
+    if (!read_fields(reader, &block->params, &block->count, &block->size, &align)) {
+        return false;
+    }
+    block->assigned_count = read_count(&reader->in);
+    uint32_t *assigned = arena_take(reader->arena, block->assigned_count, sizeof *assigned);
+    bool valid = block->count > 0;
+    for (uint32_t i = 0; i < block->assigned_count; i++) {
+        assigned[i] = read_u32(&reader->in);
+        valid = valid && assigned[i] < field_count && (i == 0 || assigned[i] > assigned[i - 1]);
+    }
+    block->assigned = assigned;
+    return (valid && !reader->in.failed) || fail(reader, "a migrate block is malformed");
+}
+
 static bool read_entity(LayoutReader *reader, LayoutEntity *entity) {
     uint32_t align = 1;
     entity->name = read_text(&reader->in);
@@ -196,8 +217,7 @@ static bool read_entity(LayoutReader *reader, LayoutEntity *entity) {
     LayoutMigration *migrations = arena_take(reader->arena, entity->migration_count, sizeof *migrations);
     entity->migrations = migrations;
     for (uint32_t i = 0; i < entity->migration_count; i++) {
-        uint32_t size = 0;
-        if (!read_fields(reader, &migrations[i].params, &migrations[i].count, &size, &align)) {
+        if (!read_migration(reader, entity->field_count, &migrations[i])) {
             return false;
         }
     }
@@ -239,6 +259,8 @@ bool layout_read(Arena *arena, Reader in, Layout *out, Problem *why) {
                 return fail(&reader, "an entity stands twice");
             }
         }
+        entities[i].first_migration = out->migration_count;
+        out->migration_count += entities[i].migration_count;
         out->entity_count++;
     }
     return (!reader.in.failed && reader.in.at == reader.in.end) || fail(&reader, "bytes follow the last entity");

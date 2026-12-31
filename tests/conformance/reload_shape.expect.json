@@ -1,0 +1,11 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Rack",
+  "result": "Swapped",
+  "entities": [
+    {"before": {"slots": [{"mark": 1, "weight": 2.5}, {"mark": 0, "weight": 0.25}], "limits": [4, -5, 6]},
+     "after": {"limits": [4, -5, 6], "slots": [{"mark": 7, "weight": 2.5}, {"mark": 9, "weight": 0.25}]}}
+  ],
+  "dropped": []
+}

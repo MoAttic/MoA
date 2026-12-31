@@ -1,0 +1,8 @@
+// A fan that loses two fields.
+entity Fan {
+    state {
+        speed: f32 = 0.0
+        cooldown_s: f32 = 0.0
+        turns: u32 = 0
+    }
+}

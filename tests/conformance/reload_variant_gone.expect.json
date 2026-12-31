@@ -1,0 +1,13 @@
+{
+  "schema": "moa.case/1",
+  "kind": "Reload",
+  "entity": "Drone",
+  "result": "Swapped",
+  "entities": [
+    {"before": {"mode": 2},
+     "after": {"mode": 0, "lost": 0}},
+    {"before": {"mode": 1},
+     "after": {"mode": 1, "lost": 1}}
+  ],
+  "dropped": []
+}

@@ -1,0 +1,11 @@
+// Each field has a wider type. An f32 holds every i8 and an f64 every u32.
+entity Meter {
+    state {
+        small: u32 = 0
+        low: i64 = 0
+        count: i32 = 0
+        step: f32 = 0.0
+        total: f64 = 0.0
+        rate: f64 = 0.0
+    }
+}

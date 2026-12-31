@@ -1,0 +1,7 @@
+// A dial with a value that the new type does not hold.
+entity Dial {
+    state {
+        turns: u32 = 0
+        angle: f64 = 0.0
+    }
+}

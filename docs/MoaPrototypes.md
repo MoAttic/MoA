@@ -90,6 +90,6 @@ The language needs no change for a game without a shooter in it. These points ar
 
 ## Not covered
 
-- `migrate` blocks and reload, both release backends and two sizes of limits.
+- `migrate` blocks and reload, which `tests/conformance/` covers, both release backends and two sizes of limits.
 - Damage pools that break off a part, windows in which a boss takes no damage, and a lift that is blocked.
 - Aim, flight, splash and hits. The host owns them.

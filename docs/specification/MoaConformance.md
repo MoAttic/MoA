@@ -37,6 +37,8 @@ A `Run` case for the elevator of the entry page:
 }
 ```
 
+A `Reload` case holds the old version in `name.moa` and the new one in `name.next.moa`. `result` is `Swapped` or `Refused`. Each entry of `entities` is one entity with its state `before` and `after`. `dropped` lists each dropped field and its count. A refusal has a `code` in place of `after` and `dropped`, and every state must stay as it was.
+
 - The suite brings its own capability table and a host that answers queries from the case.
 - Float values are compared by their bits. The file writes them in the shortest decimal form that reads back the same.
 - `Run`, `Fault` and `Reload` cases run in the dev tier. `Run` and `Fault` cases also run in each release backend. All results MUST be equal.
