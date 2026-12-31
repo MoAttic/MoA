@@ -103,5 +103,4 @@ entity Elevator {
 
 ## Related
 
-- Design: MoAttic/LiveScriptLanguage on architect.
 - `Tenets.md` and `Rules/Engine.md` in the MoAttic/MoTech documentation hold the MoTech side of the boundary.

@@ -80,14 +80,13 @@ Each point names the page, what happened and a proposal. No page is changed here
 13. **Queries of a case.** A query has one answer for each case. An answer by argument or by event cannot be written, so no case can show a second phase with other values or a pool that runs dry.
 14. **One entity for each case.** A case has the name of its file, so a file has one case and one tested entity. The mechanisms are three files for this reason.
 15. **State and values.** The elevator case lists two of its six fields. No text says if a missing field is unchecked. The form of an enum, a struct and an array in JSON is not given. The cases here list every field, write an enum as its number and a struct as an object.
-16. **Public or private.** Step 1 of phase one asks for "these pages as public pages", and decision 2 of the entry page says "standalone public framework package". This repository is private. Step 1 cannot end as written. Proposal: "Repository, these pages, the case format", with publishing as a step of its own.
 
 ### Fit for other genres
 
 The language needs no change for a game without a shooter in it. These points are in the host table and the scripts.
 
-17. **No module yet** for what a radar sees or for driving.
-18. **Lasting references (MoaSemantics).** A squad member cannot keep its leader, so the host keeps who it follows. This is point 1 again.
+16. **No module yet** for what a radar sees or for driving.
+17. **Lasting references (MoaSemantics).** A squad member cannot keep its leader, so the host keeps who it follows. This is point 1 again.
 
 ## Not covered
 
